@@ -1,0 +1,44 @@
+@model Role
+@{
+    ViewData["Title"] = "Rol Düzenle";
+}
+
+<div class="admin-card">
+    <div class="admin-card__header">
+        <h2 class="admin-card__title">Rol Düzenle: @Model.Name</h2>
+        <a asp-area="Admin" asp-controller="Role" asp-action="Index" class="btn-admin btn-admin-outline btn-admin-sm">
+            &larr; Rollere Dön
+        </a>
+    </div>
+
+    <div class="admin-card__body">
+        <form asp-area="Admin" asp-controller="Role" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="All" class="admin-alert admin-alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "flex");"></div>
+
+            <div class="form-group">
+                <label asp-for="Name" class="form-label">Rol Adı <span style="color:#ef4444;">*</span></label>
+                <input asp-for="Name" class="form-control" placeholder="Örn: Editor" />
+                <span asp-validation-for="Name" style="color: #ef4444; font-size: 0.8rem;"></span>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                    </svg>
+                    <span>Değişiklikleri Güncelle</span>
+                </button>
+                <a asp-area="Admin" asp-controller="Role" asp-action="Index" class="btn-admin btn-admin-outline">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

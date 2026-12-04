@@ -1,0 +1,466 @@
+
+@using System.Security.Claims
+@using dotnet_Eticaret.Areas.Admin.Models.Coupon
+@model List<Coupon>
+
+@{
+    ViewData["Title"] = "Kuponlarım";
+
+    var now = DateTime.Now;
+    var usedCouponIds = (List<int>)(ViewBag.UsedCouponIds ?? new List<int>());
+
+    // Tekrar kullanılabilen kuponlar kullanılmış olsa da aktif kalabilir.
+    string GetCouponStatus(Coupon coupon)
+    {
+        if (coupon.IsDeleted || !coupon.IsActive) return "inactive";
+        if (coupon.EndDate.HasValue && coupon.EndDate.Value < now) return "expired";
+        if (usedCouponIds.Contains(coupon.Id) && !coupon.Reuse) return "used";
+        if (coupon.StartDate > now) return "inactive";
+        if (coupon.Quantity.HasValue && coupon.Quantity.Value <= 0) return "inactive";
+
+        return "active";
+    }
+
+    var statuses = Model.ToDictionary(c => c.Id, GetCouponStatus);
+
+    var activeCount = statuses.Values.Count(s => s == "active");
+    var usedCount = statuses.Values.Count(s => s == "used");
+    var expiredCount = statuses.Values.Count(s => s == "expired");
+}
+
+<div class="coupons-container">
+
+    <!-- Üst Başlık & Bilgilendirme -->
+    <div class="coupons-header">
+        <div>
+            <h1 class="coupons-header__title">
+                <span>🎟️</span> Kuponlarım & İndirimlerim
+            </h1>
+
+            <p class="coupons-header__desc">
+                Hesabınıza özel tanımlanan indirim kuponlarını buradan görüntüleyebilir ve alışverişlerinizde hemen kullanabilirsiniz.
+            </p>
+        </div>
+    </div>
+
+    <!-- Filtre Sekmeleri -->
+    <div class="coupons-nav" role="tablist">
+
+        <button type="button" class="coupon-tab-btn active" data-filter="all">
+            <span>Tümü</span>
+            <span class="tab-badge" id="badgeAll">@Model.Count</span>
+        </button>
+
+        <button type="button" class="coupon-tab-btn" data-filter="active">
+            <span>Aktif Kuponlar</span>
+            <span class="tab-badge" id="badgeActive">@activeCount</span>
+        </button>
+
+        <button type="button" class="coupon-tab-btn" data-filter="used">
+            <span>Kullanılanlar</span>
+            <span class="tab-badge" id="badgeUsed">@usedCount</span>
+        </button>
+
+        <button type="button" class="coupon-tab-btn" data-filter="expired">
+            <span>Süresi Dolanlar</span>
+            <span class="tab-badge" id="badgeExpired">@expiredCount</span>
+        </button>
+
+    </div>
+
+    <!-- Kuponlar Listesi -->
+    <div class="coupons-grid" id="couponsGrid" style="@(!Model.Any() ? "display: none;" : "")">
+
+        @foreach (var item in Model)
+        {
+            var status = statuses[item.Id];
+
+            var isExpired = status == "expired";
+            var isPending = item.StartDate > now;
+            var isDepleted = item.Quantity.HasValue && item.Quantity.Value <= 0;
+            var isPercentage = item.DiscountType == "Percentage";
+            var isAdminCoupon = item.User?.UserRole?.Role?.Name == "Admin";
+
+            var colorClass = status != "active"
+                ? "coupon-left--gray"
+                : (isPercentage ? "coupon-left--purple" : "coupon-left--blue");
+
+            var mainColor = status != "active"
+                ? "#64748b"
+                : (isPercentage ? "#7c3aed" : "#2563eb");
+
+            <div class="coupon-card @(status != "active" ? "coupon-card--disabled" : "")"
+                 data-status="@status">
+
+                <div class="coupon-left @colorClass">
+
+                    @if (isPercentage)
+                    {
+                        <div class="coupon-amount">%@item.DiscountValue</div>
+                    }
+                    else
+                    {
+                        <div class="coupon-amount">
+                            @item.DiscountValue
+                            <span class="coupon-unit">TL</span>
+                        </div>
+                    }
+
+                    <div class="coupon-type-text">İNDİRİM</div>
+
+                    <div class="coupon-min-spend">
+                        @(item.MinimumOrderAmount > 0
+                            ? $"Min. {item.MinimumOrderAmount:N0} TL"
+                            : "Alt Limitsiz")
+                    </div>
+
+                </div>
+
+                <div class="coupon-separator">
+                    <div class="coupon-notch-top"></div>
+                    <div class="coupon-notch-bottom"></div>
+                </div>
+
+                <div class="coupon-right">
+
+                    <div>
+                        <div class="coupon-meta-header">
+
+                            <div>
+                                <span class="coupon-category-badge"
+                                      style="color: @mainColor; background-color: @(status != "active" ? "#f1f5f9" : isPercentage ? "#f3e8ff" : "#dbeafe");">
+                                    @(isPercentage
+                                        ? "⚡ Yüzdelik İndirim"
+                                        : "🏷️ Sabit Tutar İndirimi")
+                                </span>
+
+                                <h3 class="coupon-title" style="margin-top: 0.35rem;">
+                                    @(string.IsNullOrEmpty(item.Name)
+                                        ? item.Code
+                                        : item.Name)
+                                </h3>
+                            </div>
+
+                            @if (status == "active")
+                            {
+                                <span class="coupon-status-pill coupon-status-pill--active"
+                                      style="background-color: #dcfce7; color: #166534;">
+                                    ● Aktif
+                                </span>
+                            }
+                            else if (status == "used")
+                            {
+                                <span class="coupon-status-pill coupon-status-pill--used"
+                                      style="background-color: #f1f5f9; color: #64748b;">
+                                    ✓ Kullanıldı
+                                </span>
+                            }
+                            else if (status == "expired")
+                            {
+                                <span class="coupon-status-pill coupon-status-pill--expired"
+                                      style="background-color: #fee2e2; color: #dc2626;">
+                                    ✕ Süresi Doldu
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="coupon-status-pill"
+                                      style="background-color: #fef3c7; color: #92400e;">
+                                    ● Kullanılamıyor
+                                </span>
+                            }
+
+                        </div>
+
+                        <!-- Kupon Kuralları -->
+                        <div class="coupon-rules" style="margin-top: 0.65rem;">
+
+                            <!-- Minimum Sipariş -->
+                            <div class="coupon-rule-item">
+                                <span>🛒</span>
+
+                                <span style="color: @(status == "active" ? "#475569" : "#64748b");">
+                                    @(item.MinimumOrderAmount > 0
+                                        ? $"{item.MinimumOrderAmount:N0} TL ve üzeri alışverişlerde geçerlidir."
+                                        : "Herhangi bir sepet alt limiti bulunmuyor.")
+                                </span>
+                            </div>
+
+                            <!-- Son Kullanım -->
+                            <div class="coupon-rule-item">
+                                <span>📅</span>
+
+                                <span style="color: @(isExpired ? "#dc2626" : status == "active" ? "#475569" : "#64748b");">
+                                    Son Kullanım:
+                                    <strong>
+                                        @(
+                                            item.EndDate.HasValue
+                                                    ? item.EndDate.Value.ToString("HH:mm dd.MM.yyyy")
+                                                    : "Süresiz"
+                                        )
+                                    </strong>
+                                </span>
+                            </div>
+
+                            <!-- Tekrar Kullanım -->
+                            <div class="coupon-rule-item">
+                                <span>@(item.Reuse ? "♻️" : "🎟️")</span>
+
+                                <span style="color: @(status != "active" ? "#64748b" : item.Reuse ? "#16a34a" : "#d97706"); font-weight: 600;">
+                                    @(item.Reuse
+                                        ? "Tekrar kullanılabilir kupon."
+                                        : "Tek kullanımlık kupondur.")
+                                </span>
+                            </div>
+
+                            <!-- Satıcı / Admin -->
+                            <div class="coupon-rule-item">
+                                <span>@(isAdminCoupon ? "🌐" : "🏪")</span>
+
+                                <span style="color: @(status != "active" ? "#64748b" : isAdminCoupon ? "#0891b2" : "#2563eb"); font-weight: 600;">
+                                    @(isAdminCoupon
+                                        ? "Tüm Ürünlerde Geçerli."
+                                        : item.User == null
+                                            ? "Mağaza bilgisi bulunamadı"
+                                            : $"{item.User.Name} Satıcısının Ürünlerinde Geçerli.")
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Kupon Alt Bölümü -->
+                    <div class="coupon-footer">
+
+                        <div class="coupon-code-pill"
+                             title="Kupon Kodu"
+                             style="border-color: @(status == "active" ? mainColor : "#cbd5e1");">
+
+                            <span>@item.Code</span>
+                        </div>
+
+                        <div class="coupon-actions">
+
+                            @if (status == "active")
+                            {
+                                <button type="button"
+                                        class="btn-copy"
+                                        data-code="@item.Code">
+
+                                    <svg width="15" height="15"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+
+                                    <span>Kopyala</span>
+                                </button>
+
+                                <a href="/" class="btn-use">Kullan →</a>
+                            }
+                            else if (status == "used")
+                            {
+                                <span style="font-size: 0.8rem; color: #64748b; font-weight: 600;">
+                                    Bu kupon kullanıldı
+                                </span>
+                            }
+                            else if (status == "expired")
+                            {
+                                <span style="font-size: 0.8rem; color: #dc2626; font-weight: 600;">
+                                    Süresi Doldu
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="font-size: 0.8rem; color: #92400e; font-weight: 600;">
+                                    @(isPending
+                                        ? "Henüz Başlamadı"
+                                        : isDepleted
+                                            ? "Kullanım Limiti Doldu"
+                                            : "Kupon Kullanılamıyor")
+                                </span>
+                            }
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- Boş Durum -->
+    <div class="coupons-empty"
+         id="couponsEmptyState"
+         style="@(!Model.Any() ? "display: block;" : "")">
+
+        <div class="coupons-empty__icon">🎟️</div>
+
+        <h3 class="coupons-empty__title">
+            Bu Kategoride Kupon Bulunamadı
+        </h3>
+
+        <p class="coupons-empty__text">
+            Seçtiğiniz filtreye ait herhangi bir kupon veya indirim kodu bulunmuyor.
+            Yeni kampanya ve kuponlar için takipte kalın!
+        </p>
+
+        <a href="/" class="btn-use" style="padding: 0.65rem 1.4rem; font-size: 0.9rem;">
+            Alışverişe Devam Et →
+        </a>
+
+    </div>
+</div>
+
+<!-- Kopyalama Toast Bildirimi -->
+<div id="toastNotification" class="toast-notification">
+    <svg width="20" height="20"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="#22c55e"
+         stroke-width="2.5"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+
+    <span id="toastMessage">
+        Kupon kodu panoya kopyalandı!
+    </span>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tabBtns = document.querySelectorAll(".coupon-tab-btn");
+        const cards = document.querySelectorAll(".coupon-card");
+
+        const emptyState = document.getElementById("couponsEmptyState");
+        const grid = document.getElementById("couponsGrid");
+
+        const toast = document.getElementById("toastNotification");
+        const toastMsg = document.getElementById("toastMessage");
+
+        let toastTimeout = null;
+
+        function showToast(message) {
+            if (toastMsg) toastMsg.textContent = message;
+
+            if (toast) {
+                toast.classList.add("show");
+
+                if (toastTimeout) clearTimeout(toastTimeout);
+
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove("show");
+                }, 3000);
+            }
+        }
+
+        // Sekme Değişimi ve Filtreleme
+        tabBtns.forEach(btn => {
+            btn.addEventListener("click", function () {
+
+                tabBtns.forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+
+                const filter = this.getAttribute("data-filter");
+                let visibleCount = 0;
+
+                cards.forEach(card => {
+                    const status = card.getAttribute("data-status");
+
+                    if (filter === "all" || status === filter) {
+                        card.style.display = "flex";
+                        visibleCount++;
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                if (emptyState && grid) {
+                    if (visibleCount === 0) {
+                        grid.style.display = "none";
+                        emptyState.style.display = "block";
+                    } else {
+                        grid.style.display = "grid";
+                        emptyState.style.display = "none";
+                    }
+                }
+            });
+        });
+
+        // Kupon Kodunu Kopyalama
+        document.querySelectorAll(".btn-copy").forEach(btn => {
+            btn.addEventListener("click", function () {
+
+                const code = this.getAttribute("data-code");
+
+                if (!code) return;
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        handleCopied(this, code);
+                    }).catch(() => {
+                        fallbackCopy(code, this);
+                    });
+                } else {
+                    fallbackCopy(code, this);
+                }
+            });
+        });
+
+        function fallbackCopy(text, btnElement) {
+
+            const tempInput = document.createElement("input");
+
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+
+            try {
+                document.execCommand("copy");
+                handleCopied(btnElement, text);
+            } catch (err) {
+                showToast("Kopyalama başarısız oldu.");
+            }
+
+            document.body.removeChild(tempInput);
+        }
+
+        function handleCopied(btnElement, code) {
+
+            const originalHtml = btnElement.innerHTML;
+
+            btnElement.classList.add("copied");
+
+            btnElement.innerHTML = `
+                <svg width="15" height="15"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Kopyalandı!</span>
+            `;
+
+            showToast(`"${code}" kupon kodu panoya kopyalandı!`);
+
+            setTimeout(() => {
+                btnElement.classList.remove("copied");
+                btnElement.innerHTML = originalHtml;
+            }, 2000);
+        }
+
+    });
+</script>

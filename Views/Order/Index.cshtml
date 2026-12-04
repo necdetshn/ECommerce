@@ -1,0 +1,391 @@
+﻿@using dotnet_Eticaret.Areas.Admin.Models
+@using dotnet_Eticaret.Areas.Admin.Models.Coupon
+@model List<Order>
+@{
+    ViewData["Title"] = "Siparişlerim";
+    var orders = Model ?? new List<Order>();
+    var allOrderItems = (List<OrderItem>)(ViewBag.OrderItems ?? new List<OrderItem>());
+    var walletUsed = (List<WalletTransaction>)(ViewBag.WalletUsed ?? new List<WalletTransaction>());
+    var orderStatuHistory = (List<OrderStatuHistory>)(ViewBag.OrderStatuHistory ?? new List<OrderStatuHistory>());
+    var couponUsed = (List<CouponUsage>)(ViewBag.CouponUsage) ?? new List<CouponUsage>();
+
+}
+
+<div class="container" style="max-width: 1100px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.65rem; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                📦 Siparişlerim
+            </h1>
+            <p style="color: #64748b; font-size: 0.9rem; margin: 0.35rem 0 0 0;">
+                Geçmiş ve aktif tüm siparişlerinizin durumunu buradan takip edebilirsiniz.
+            </p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" style="display: inline-flex; align-items: center; gap: 0.4rem; color: #2563eb; font-size: 0.9rem; font-weight: 600; text-decoration: none; padding: 0.45rem 0.85rem; border-radius: 8px; background: #eff6ff;">
+            &larr; Alışverişe Devam Et
+        </a>
+    </div>
+
+    @if (!orders.Any())
+    {
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 4.5rem 2rem; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+            <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem auto; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 38px;">
+                📦
+            </div>
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">
+                Henüz Bir Siparişiniz Bulunmuyor
+            </h2>
+            <p style="color: #64748b; font-size: 0.92rem; max-width: 440px; margin: 0 auto 1.75rem auto; line-height: 1.6;">
+                Verdiğiniz tüm siparişleri, kargo durumlarını ve teslimat süreçlerini bu ekrandan anlık olarak takip edebilirsiniz.
+            </p>
+            <a asp-controller="Home" asp-action="Index" class="btn-admin btn-admin-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.75rem; text-decoration: none; font-size: 0.92rem;">
+                Alışverişe Başla &rarr;
+            </a>
+        </div>
+    }
+    else
+    {
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            @foreach (var order in orders)
+            {
+                var orderItems = allOrderItems.Where(x => x.OrderId == order.Id).ToList();
+
+                var wallet = walletUsed.FirstOrDefault(w => w.OrderId == order.Id);
+                var couponUsedAmout = couponUsed.Where(a => a.OrderId == order.Id).Sum(s => s.DiscountAmount);
+
+                double subTotal = orderItems.Sum(p => p.ProductPrice * p.Quantity);
+                double shippingCost = (subTotal >= 500 || subTotal == 0) ? 0.0 : 49.90;
+                double grandTotal = subTotal + shippingCost;
+                decimal walletDeduction = wallet != null ? Math.Abs(wallet.Amount) : 0m;
+                double total = Math.Max(0.0, grandTotal - (double)walletDeduction - (double)couponUsedAmout);
+
+                int totalQuantity = orderItems.Sum(p => p.Quantity);
+
+
+                string badgeBg, badgeColor, badgeBorder;
+                switch (order.OrderStatuId)
+                {
+                    case 1:
+                        badgeBg = "#eff6ff"; badgeColor = "#1d4ed8"; badgeBorder = "#bfdbfe";
+                        break;
+                    case 2:
+                        badgeBg = "#fffbeb"; badgeColor = "#b45309"; badgeBorder = "#fde68a";
+                        break;
+                    case 3:
+                        badgeBg = "#f5f3ff"; badgeColor = "#6d28d9"; badgeBorder = "#ddd6fe";
+                        break;
+                    case 4:
+                        badgeBg = "#f5f3ff"; badgeColor = "#6d28d9"; badgeBorder = "#ddd6fe";
+                        break;
+                    case 5:
+                        badgeBg = "#ecfdf5"; badgeColor = "#047857"; badgeBorder = "#a7f3d0";
+                        break;
+                    case 6:
+                        badgeBg = "#fef2f2"; badgeColor = "#b91c1c"; badgeBorder = "#fecaca";
+                        break;
+                    default:
+                        badgeBg = "#f8fafc"; badgeColor = "#475569"; badgeBorder = "#e2e8f0";
+                        break;
+                }
+
+                int trackWidth = 0;
+                if (order.OrderStatuId == 2) { trackWidth = 33; }
+                else if (order.OrderStatuId == 3) { trackWidth = 66; }
+                else if (order.OrderStatuId >= 4) { trackWidth = 100; }
+
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-meta-group">
+                            <div class="order-meta-item">
+                                <span class="order-meta-label">Sipariş Tarihi</span>
+                                <span class="order-meta-value">@order.CreatedAt.ToLocalTime().ToString("dd MMMM yyyy, HH:mm")</span>
+                            </div>
+                            <div class="order-meta-item">
+                                <span class="order-meta-label">Sipariş No</span>
+                                <span class="order-meta-value order-meta-code">#@order.Id.ToString("D6")</span>
+                            </div>
+                            <div class="order-meta-item">
+                                <span class="order-meta-label">Sipariş Özeti</span>
+                                <span class="order-meta-value" style="color: #475569;">@orderItems.Count Çeşit (@totalQuantity Adet)</span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+                            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem;">
+                                <span class="order-status-badge" style="background: @badgeBg; color: @badgeColor; border: 1px solid @badgeBorder;">
+                                    <span class="order-status-dot"></span>
+                                    @(order.OrderStatu?.Name ?? "Sipariş")
+                                </span>
+                                <div role="button" tabindex="0" onclick="openOrderModal(@order.Id)" class="order-total-clickable" style="font-size: 0.85rem; color: #64748b; font-weight: 500;" title="Sipariş ve Ödeme Özetini Gör">
+                                    <span>Toplam: <strong style="color: #0f172a; font-size: 1rem; font-weight: 700; transition: color 0.15s ease;">@total.ToString("N2") TL</strong></span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b; opacity: 0.7;">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div>
+                                <button type="button" class="order-detail-btn detailButton">
+                                    <span>Detay</span>
+                                    <svg class="order-detail-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Modal İçeriği Şablonu (Layout'taki FormModal ile Açılır) -->
+                    <template id="orderModal-@order.Id">
+                        <div>
+                            <div style="display: grid; grid-template-columns: repeat(1, 1fr); gap: 0.75rem; margin-bottom: 1.25rem;">
+                                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem;">
+                                    <span style="font-size: 0.72rem; color: #64748b; font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.6rem; letter-spacing: 0.5px;">Sipariş Durumu Geçmişi</span>
+                                    <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                                        @foreach(var item in orderStatuHistory
+                                                                .Where(o => o.OrderId == order.Id)
+                                                                .OrderBy(o => o.CreatedAt))
+                                        {
+                                            var statuName = item.OrderStatu?.Name ?? "Durum Güncellendi";
+                                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.65rem; background: #ffffff; border: 1px solid #edf2f7; border-radius: 6px;">
+                                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #2563eb; display: inline-block;"></span>
+                                                    <strong style="color: #1e293b; font-size: 0.82rem;">@statuName</strong>
+                                                </div>
+                                                <span style="font-size: 0.75rem; color: #64748b; font-family: monospace;">
+                                                    @item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #64748b; margin-bottom: 0.4rem;">
+                                    <span>Ara Toplam:</span>
+                                    <strong style="color: #0f172a;">@subTotal.ToString("N2") TL</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #64748b; margin-bottom: 0.4rem;">
+                                    <span>Kargo:</span>
+                                    @if (shippingCost == 0)
+                                    {
+                                        <strong style="color: #16a34a;">Ücretsiz</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong style="color: #0f172a;">@shippingCost.ToString("N2") TL</strong>
+                                    }
+                                </div>
+                                @if (walletDeduction > 0)
+                                {
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #2563eb; margin-bottom: 0.4rem;">
+                                        <span>Kullanılan Cüzdan Bakiyesi:</span>
+                                        <strong style="color: #2563eb;">-@walletDeduction.ToString("N2") TL</strong>
+                                    </div>
+                                }
+                                @if (couponUsedAmout > 0)
+                                {
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #008616; margin-bottom: 0.4rem;">
+                                        <span>Kupon İndirimi:</span>
+                                        <strong style="color: #008616;">-@couponUsedAmout.ToString("N2") TL</strong>
+                                    </div>
+                                }
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px dashed #cbd5e1; margin-top: 0.5rem;">
+                                    <span style="font-size: 0.92rem; font-weight: 700; color: #0f172a;">Ödenen Toplam:</span>
+                                    <strong style="font-size: 1.15rem; font-weight: 800; color: #2563eb;">@total.ToString("N2") TL</strong>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="button" class="order-detail-btn" onclick="closeFormModal()" style="padding: 0.45rem 1.25rem; font-size: 0.85rem; border-radius: 8px;">
+                                    Kapat
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div class="detailBox" style="display: none;">
+                        @if (order.OrderStatuId == 5)
+                        {
+                            <div class="order-cancel-banner">
+                                <div class="cancel-icon-box">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="display: block; font-size: 0.92rem; color: #991b1b;">Sipariş İptal Edildi</strong>
+                                    <span style="font-size: 0.82rem; color: #b91c1c;">Bu sipariş iptal edilmiştir. İptal ve iade işlemleriniz cüzdanınıza veya kartınıza yansıtılmıştır.</span>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="order-stepper-wrapper">
+                                <div class="order-stepper-track">
+                                    <div class="order-stepper-track-fill" style="width: @(trackWidth)%;"></div>
+                                </div>
+                                <div class="order-stepper">
+                                    <div class="stepper-step @(order.OrderStatuId > 1 ? "completed" : order.OrderStatuId == 1 ? "current" : "")">
+                                        <div class="stepper-circle">
+                                            @(order.OrderStatuId > 1 ? "✓" : "1")
+                                        </div>
+                                        <span class="stepper-title">Sipariş Alındı</span>
+                                    </div>
+                                    <div class="stepper-step @(order.OrderStatuId > 2 ? "completed" : order.OrderStatuId == 2 ? "current" : "")">
+                                        <div class="stepper-circle">
+                                            @(order.OrderStatuId > 2 ? "✓" : "2")
+                                        </div>
+                                        <span class="stepper-title">Hazırlanıyor</span>
+                                    </div>
+                                    <div class="stepper-step @(order.OrderStatuId > 3 ? "completed" : order.OrderStatuId == 3 ? "current" : "")">
+                                        <div class="stepper-circle">
+                                            @(order.OrderStatuId > 3 ? "✓" : "3")
+                                        </div>
+                                        <span class="stepper-title">Kargoya Verildi</span>
+                                    </div>
+                                    <div class="stepper-step @(order.OrderStatuId >= 4 ? "completed" : "")">
+                                        <div class="stepper-circle">
+                                            @(order.OrderStatuId >= 4 ? "✓" : "4")
+                                        </div>
+                                        <span class="stepper-title">Teslim Edildi</span>
+                                    </div>                                   
+                                </div>
+                                @if (order.OrderStatuId == 1 || order.OrderStatuId == 2)
+                                {
+                                    <div style="margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed #e2e8f0; display: flex; justify-content: flex-end;">
+                                        <button type="button" class="cancelButton" data-order-id="@order.Id" style="width:160px; height:30px; background: #ffffff; border: 1px solid #fecaca; color: #dc2626; padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.74rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; line-height: 1.2; transition: all 0.15s ease;" onmouseover="this.style.background='#fef2f2'; this.style.borderColor='#f87171';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#fecaca';">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                                            </svg>
+                                            <span>Siparişi İptal Et</span>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div style="background: #ffffff;">
+                            @foreach (var item in orderItems)
+                            {
+                                var sellerName = item.Product?.User?.Name ?? "Satıcı Belirtilmedi";
+                                var productImg = !string.IsNullOrEmpty(item.Product?.Image) ? item.Product.Image.Split(',')[0] : "k1.webp";
+                                var itemTotal = item.ProductPrice * item.Quantity;
+
+                                <div class="order-item-row">
+                                    <div style="display: flex; align-items: center; gap: 1.15rem; min-width: 0;">
+                                        <div class="order-item-img">
+                                            <img src="~/image/product/@productImg" 
+                                                 alt="@item.ProductName" 
+                                                 onerror="this.onerror=null; this.src='/image/product/k1.webp';" />
+                                        </div>
+
+                                        <div style="min-width: 0;">
+                                            <a href="/Seller/@sellerName" style="display: inline-flex; align-items: center; gap: 0.3rem; color: #2563eb; font-weight: 600; font-size: 0.78rem; text-decoration: none; margin-bottom: 3px;">
+                                                <span>🏪 Satıcı:</span>
+                                                <strong style="color: #334155;">@sellerName</strong>
+                                            </a>
+
+                                            @if (!string.IsNullOrEmpty(item.Product?.Url))
+                                            {
+                                                <a href="/Product/Details/@item.Product.Url" style="display: block; font-size: 0.92rem; font-weight: 600; color: #0f172a; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px;">
+                                                    @item.ProductName
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span style="display: block; font-size: 0.92rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px;">
+                                                    @item.ProductName
+                                                </span>
+                                            }
+
+                                            <div style="color: #64748b; font-size: 0.8rem; margin-top: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                <span>Birim Fiyat: <strong>@item.ProductPrice.ToString("N2") TL</strong></span>
+                                                <span>&bull;</span>
+                                                <span>Adet: <strong style="color: #0f172a;">@item.Quantity</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div style="text-align: right; min-width: 140px; flex-shrink: 0;">
+                                        <span style="font-size: 0.72rem; color: #64748b; text-transform: uppercase; font-weight: 700; display: block; letter-spacing: 0.3px;">
+                                            Ürün Toplamı
+                                        </span>
+                                        <strong style="font-size: 1.05rem; font-weight: 800; color: #0f172a; display: block; margin-top: 2px;">
+                                            @itemTotal.ToString("N2") TL
+                                        </strong>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+function openOrderModal(orderId) {
+    var template = document.getElementById('orderModal-' + orderId);
+    if (!template) return;
+
+    var titleEl = document.getElementById('formModalTitle');
+    var bodyEl = document.getElementById('formModalBody');
+    var backdropEl = document.getElementById('formModalBackdrop');
+
+    if (titleEl) titleEl.innerText = 'Sipariş & Ödeme Özeti: #' + String(orderId).padStart(6, '0');
+    if (bodyEl) bodyEl.innerHTML = template.innerHTML;
+    if (backdropEl) backdropEl.style.display = 'flex';
+}
+
+$(document).on("click", ".detailButton", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var $btn = $(this);
+    var $card = $btn.closest('.order-card');
+    var $box = $card.find('.detailBox');
+    $btn.toggleClass('active');
+    $box.stop(true, true).slideToggle(250);
+});
+
+$(document).on("click", ".cancelButton", function (e) {
+    e.preventDefault();
+    var orderId = $(this).attr("data-order-id");
+    if (!orderId) {
+        return;
+    }
+
+    var $btn = $(this);
+    var originalHtml = $btn.html();
+    $btn.prop("disabled", true).text("İptal Ediliyor...");
+
+    $.ajax({
+        url: "/Order/OrderCancel",
+        type: "POST",
+        data: { orderId: orderId },
+        success: function (res) {
+            if (res.success) {
+                showAlert(res.message, true);
+                setTimeout(function () {
+                    location.reload();
+                }, 1200);
+            } else {
+                errorAlert(res.message);
+                $btn.prop("disabled", false).html(originalHtml);
+            }
+        },
+        error: function (xhr) {
+            var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : "Sipariş iptal edilirken bir hata oluştu.";
+            errorAlert(msg);
+            $btn.prop("disabled", false).html(originalHtml);
+        }
+    });
+});
+</script>

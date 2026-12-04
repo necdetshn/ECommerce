@@ -1,0 +1,512 @@
+@model ProductEditModel
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+    var existingFiles = ViewBag.ProductFiles as List<ProductFile> ?? new List<ProductFile>();
+    var currentCoverFileId = existingFiles.FirstOrDefault(f => f.IsCover)?.FileId 
+                             ?? existingFiles.FirstOrDefault(f => f.File != null && f.File.FileName == Model.Image)?.FileId 
+                             ?? (existingFiles.FirstOrDefault()?.FileId ?? 0);
+}
+
+<div class="admin-card">
+    <div class="admin-card__header">
+        <h2 class="admin-card__title">Ürünü Düzenle: @Model.Name</h2>
+        <a asp-action="Index" class="btn-admin btn-admin-outline btn-admin-sm">
+            &larr; Ürünlere Dön
+        </a>
+    </div>
+
+    <div class="admin-card__body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" id="productEditForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="Image" />
+
+            <div asp-validation-summary="All" class="admin-alert admin-alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "flex");"></div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="Name" class="form-label">Ürün Adı <span style="color:#ef4444;">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="Örn: Kablosuz Bluetooth Kulaklık" required />
+                    <span asp-validation-for="Name" style="color: #ef4444; font-size: 0.8rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Url" class="form-label">URL Slug <span style="color:#ef4444;">*</span></label>
+                    <input asp-for="Url" class="form-control" placeholder="Örn: kablosuz-bluetooth-kulaklik" required />
+                    <span asp-validation-for="Url" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Ürün detay linki (/Product/Details/@Model.Url)</small>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="CategoryId" class="form-label">Kategori <span style="color:#ef4444;">*</span></label>
+                    <select asp-for="CategoryId" class="form-control" required>
+                        <option value="">-- Kategori Seçiniz --</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var category in (IEnumerable<Category>)ViewBag.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="CategoryId" style="color: #ef4444; font-size: 0.8rem;"></span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label asp-for="Price" class="form-label">Fiyat (TL) <span style="color:#ef4444;">*</span></label>
+                        <input asp-for="Price" type="number" step="0.01" min="0" class="form-control" placeholder="0.00" required />
+                        <span asp-validation-for="Price" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Stock" class="form-label">Stok Adedi <span style="color:#ef4444;">*</span></label>
+                        <input asp-for="Stock" type="number" min="0" class="form-control" placeholder="Örn: 25" required />
+                        <span asp-validation-for="Stock" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mevcut Görseller Alanı -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label" style="font-weight: 600;">Mevcut Ürün Görselleri</label>
+                @if (existingFiles.Any())
+                {
+                    <div id="existingImagesList" style="display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; background-color: #f8fafc; border: 1px solid var(--border); border-radius: 8px;">
+                        @foreach (var pf in existingFiles)
+                        {
+                            var isCover = (pf.FileId == currentCoverFileId);
+                            <div class="existing-image-item" data-file-id="@pf.FileId" style="position: relative; width: 120px; border: 2px solid @(isCover ? "#2563eb" : "#e2e8f0"); border-radius: 8px; padding: 6px; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: @(isCover ? "0 0 0 2px rgba(37,99,235,0.2)" : "none");">
+                                <!-- Silme butonu (x) -->
+                                <button type="button" class="btn-delete-existing" onclick="deleteExistingImage(@pf.FileId, this)" title="Görseli Kaldır" style="position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: #ef4444; color: #fff; border: none; font-size: 14px; font-weight: bold; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2;">
+                                    &times;
+                                </button>
+                                <!-- Görsel -->
+                                <img src="~/image/product/@pf.File.FileName" alt="@pf.File.OriginalName" style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px; pointer-events: none;" onerror="this.onerror=null; this.src='/image/placeholder.png';" />
+                                <!-- Kapak butonu -->
+                                <button type="button" class="btn-cover-existing" onclick="setExistingCover(@pf.FileId, this)" style="width: 100%; padding: 4px; font-size: 0.75rem; border-radius: 4px; border: 1px solid @(isCover ? "#2563eb" : "#cbd5e1"); background: @(isCover ? "#2563eb" : "#f8fafc"); color: @(isCover ? "#fff" : "#334155"); cursor: pointer; font-weight: 500;">
+                                    @(isCover ? "★ Kapak" : "Kapak Yap")
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div style="padding: 12px; background-color: #f8fafc; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-muted); font-size: 0.85rem;">
+                        Bu ürüne ait henüz kayıtlı görsel bulunmamaktadır.
+                    </div>
+                }
+            </div>
+
+            <!-- Yeni Görsel Yükleme Alanı (Create ile aynı) -->
+            <div class="form-group">
+                <label class="form-label">Yeni Görsel Ekle <span class="text-muted" style="font-size: 0.8rem;">(Görsel maks. 3 MB olabilir, birden fazla seçebilirsiniz)</span></label>
+                <input type="file" name="images" id="imageFileInput" accept="image/*" multiple class="form-control" />
+                <div id="error" class="file-alert-box" style="display: none;"></div>
+            </div>
+
+            <!-- Yeni Seçilen Görseller Önizleme, Sıralama ve Kapak Seçim Div'i -->
+            <div id="imagePreviewContainer" style="display: none; margin-bottom: 1.25rem;">
+                <label class="form-label">Yeni Yüklenecek Görseller <small class="text-muted">(Sürükleyip bırakarak sıralayabilir, "Kapak Yap" butonu ile ana görseli seçebilirsiniz)</small></label>
+                <div id="imagePreviewList" style="display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; background-color: #f8fafc; border: 1px solid var(--border); border-radius: 8px;"></div>
+            </div>
+
+            <!-- Gizli Alanlar (Controller ile haberleşme) -->
+            <input type="hidden" name="coverFileId" id="coverFileIdInput" value="@currentCoverFileId" />
+            <input type="hidden" name="coverNewImageIndex" id="coverNewImageIndexInput" value="-1" />
+            <div id="deletedImagesContainer"></div>
+
+            <div class="form-group">
+                <label asp-for="Exception" class="form-label">Açıklama / Özellikler</label>
+                <textarea asp-for="Exception" rows="3" class="form-control" placeholder="Ürün açıklaması veya öne çıkan özellikleri..."></textarea>
+                <span asp-validation-for="Exception" style="color: #ef4444; font-size: 0.8rem;"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Görünürlük ve Durum Ayarları</label>
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; padding: 1rem; background-color: #f8fafc; border: 1px solid var(--border); border-radius: 6px;">
+                    <label class="form-check">
+                        <input type="checkbox" asp-for="IsActive" />
+                        <span><strong>Aktif</strong> (Sitede yayınlansın)</span>
+                    </label>
+
+                    <label class="form-check">
+                        <input type="checkbox" asp-for="IsHome" />
+                        <span><strong>Anasayfa Vitrini</strong> (Vitrin alanında göster)</span>
+                    </label>
+
+                    <label class="form-check">
+                        <input type="checkbox" asp-for="IsOpportunity" />
+                        <span><strong>Günün Fırsatı 🔥</strong> (Fırsat bölümünde göster)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                <a asp-action="Index" class="btn-admin btn-admin-outline" onclick="if(typeof closeProductModal === 'function'){ closeProductModal(); return false; }">İptal</a>
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    <span>Değişiklikleri Güncelle</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // ==========================================
+        // Mevcut & Yeni Görseller Yönetimi
+        // ==========================================
+        const maxImageSize = 3 * 1024 * 1024;
+
+        let selectedFiles = [];
+        let dragIndex = null;
+
+        const fileInput = document.getElementById('imageFileInput');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const previewList = document.getElementById('imagePreviewList');
+        const error = document.getElementById('error');
+        const coverFileIdInput = document.getElementById('coverFileIdInput');
+        const coverNewImageIndexInput = document.getElementById('coverNewImageIndexInput');
+        const deletedImagesContainer = document.getElementById('deletedImagesContainer');
+
+        // 1. MEVCUT GÖRSELİ KAPAK YAPMA
+        function setExistingCover(fileId, btn) {
+            coverFileIdInput.value = fileId;
+            coverNewImageIndexInput.value = -1;
+
+            // Tüm mevcut görsellerdeki kapak stillerini güncelle
+            document.querySelectorAll('.existing-image-item').forEach(item => {
+                const isThis = item.getAttribute('data-file-id') == fileId;
+                item.style.borderColor = isThis ? '#2563eb' : '#e2e8f0';
+                item.style.boxShadow = isThis ? '0 0 0 2px rgba(37,99,235,0.2)' : 'none';
+                const b = item.querySelector('.btn-cover-existing');
+                if (b) {
+                    b.textContent = isThis ? '★ Kapak' : 'Kapak Yap';
+                    b.style.borderColor = isThis ? '#2563eb' : '#cbd5e1';
+                    b.style.background = isThis ? '#2563eb' : '#f8fafc';
+                    b.style.color = isThis ? '#fff' : '#334155';
+                }
+            });
+
+            // Yeni seçilen görsellerdeki kapak stillerini sıfırla
+            renderNewImages();
+        }
+
+        // 2. MEVCUT GÖRSELİ SİLME
+        function deleteExistingImage(fileId, btn) {
+            // Silinecek FileId'yi hidden input olarak ekle
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'deletedFileIds';
+            hiddenInput.value = fileId;
+            deletedImagesContainer.appendChild(hiddenInput);
+
+            // DOM'dan kaldır
+            const card = btn.closest('.existing-image-item');
+            if (card) {
+                card.remove();
+            }
+
+            // Eğer silinen görsel kapak ise başka bir görseli kapak yap
+            if (coverFileIdInput.value == fileId) {
+                const remainingExisting = document.querySelector('.existing-image-item');
+                if (remainingExisting) {
+                    const nextFileId = remainingExisting.getAttribute('data-file-id');
+                    const nextBtn = remainingExisting.querySelector('.btn-cover-existing');
+                    setExistingCover(nextFileId, nextBtn);
+                } else if (selectedFiles.length > 0) {
+                    setNewCover(0);
+                } else {
+                    coverFileIdInput.value = '0';
+                    coverNewImageIndexInput.value = '-1';
+                }
+            }
+        }
+
+        // 3. YENİ GÖRSELİ KAPAK YAPMA
+        function setNewCover(index) {
+            coverNewImageIndexInput.value = index;
+            coverFileIdInput.value = '0';
+
+            // Mevcut görsellerdeki kapak stillerini sıfırla
+            document.querySelectorAll('.existing-image-item').forEach(item => {
+                item.style.borderColor = '#e2e8f0';
+                item.style.boxShadow = 'none';
+                const b = item.querySelector('.btn-cover-existing');
+                if (b) {
+                    b.textContent = 'Kapak Yap';
+                    b.style.borderColor = '#cbd5e1';
+                    b.style.background = '#f8fafc';
+                    b.style.color = '#334155';
+                }
+            });
+
+            renderNewImages();
+        }
+
+        // 4. YENİ DOSYA SEÇİMİ (Create ile aynı doğrulama)
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes >= 1024 * 1024) {
+                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+            return Math.round(bytes / 1024) + ' KB';
+        }
+
+        function renderFileAlert(invalidFiles, oversizedFiles) {
+            if (!error) return;
+
+            if (invalidFiles.length === 0 && oversizedFiles.length === 0) {
+                error.style.display = 'none';
+                error.innerHTML = '';
+                return;
+            }
+
+            let sectionsHtml = '';
+
+            if (invalidFiles.length > 0) {
+                const badges = invalidFiles.map(f => `
+                    <span class="file-alert-badge" title="${escapeHtml(f.name)}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                        <span class="file-alert-badge-name">${escapeHtml(f.name)}</span>
+                    </span>
+                `).join('');
+
+                sectionsHtml += `
+                    <div class="file-alert-section">
+                        <div class="file-alert-msg">
+                            <strong>Yalnızca görsel dosyaları</strong> (JPG, PNG, WEBP vb.) seçebilirsiniz. Şu dosyalar eklenmedi:
+                        </div>
+                        <div class="file-alert-tags">
+                            ${badges}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (oversizedFiles.length > 0) {
+                const badges = oversizedFiles.map(f => `
+                    <span class="file-alert-badge" title="${escapeHtml(f.name)}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span class="file-alert-badge-name">${escapeHtml(f.name)}</span>
+                        <span class="file-alert-badge-size">(${formatFileSize(f.size)})</span>
+                    </span>
+                `).join('');
+
+                sectionsHtml += `
+                    <div class="file-alert-section">
+                        <div class="file-alert-msg">
+                            <strong>3 MB dosya boyutu sınırını</strong> aştığı için şu görseller eklenmedi:
+                        </div>
+                        <div class="file-alert-tags">
+                            ${badges}
+                        </div>
+                    </div>
+                `;
+            }
+
+            error.className = 'file-alert-box';
+            error.style.display = 'block';
+            error.innerHTML = `
+                <div class="file-alert-header">
+                    <div class="file-alert-title-wrap">
+                        <svg class="file-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span>Bazı dosyalar eklenemedi</span>
+                    </div>
+                    <button type="button" class="file-alert-close" title="Uyarıyı Kapat" onclick="this.closest('.file-alert-box').style.display='none';">&times;</button>
+                </div>
+                <div class="file-alert-body">
+                    ${sectionsHtml}
+                </div>
+            `;
+        }
+
+        fileInput.addEventListener('change', function() {
+            const rawFiles = Array.from(this.files);
+
+            const invalidFiles = rawFiles.filter(f => !f.type || !f.type.startsWith('image/'));
+            const validImages = rawFiles.filter(f => f.type && f.type.startsWith('image/'));
+            const oversizedFiles = validImages.filter(f => f.size > maxImageSize);
+
+            renderFileAlert(invalidFiles, oversizedFiles);
+
+            selectedFiles = validImages.filter(f => f.size <= maxImageSize);
+
+            // Eğer mevcut kayıtlı görsel hiç yoksa ve kapak seçilmemişse ilk yeni görseli kapak yap
+            const hasExisting = document.querySelectorAll('.existing-image-item').length > 0;
+            if (!hasExisting && selectedFiles.length > 0 && coverFileIdInput.value === '0') {
+                coverNewImageIndexInput.value = '0';
+            }
+
+            renderNewImages();
+        });
+
+        // 5. YENİ GÖRSELLERİ RENDER ETME
+        function renderNewImages() {
+            if (selectedFiles.length === 0) {
+                previewContainer.style.display = 'none';
+                previewList.innerHTML = '';
+                if (parseInt(coverNewImageIndexInput.value) >= 0) {
+                    coverNewImageIndexInput.value = '-1';
+                    // Eğer mevcut görsel varsa ilkini kapak yap
+                    const firstExisting = document.querySelector('.existing-image-item');
+                    if (firstExisting) {
+                        const fId = firstExisting.getAttribute('data-file-id');
+                        const fBtn = firstExisting.querySelector('.btn-cover-existing');
+                        setExistingCover(fId, fBtn);
+                    }
+                }
+                syncInputFiles();
+                return;
+            }
+
+            previewContainer.style.display = 'block';
+            previewList.innerHTML = '';
+
+            const activeCoverNewIndex = parseInt(coverNewImageIndexInput.value);
+
+            selectedFiles.forEach((file, index) => {
+                const isCover = (index === activeCoverNewIndex);
+
+                const item = document.createElement('div');
+                item.draggable = true;
+                item.style.cssText = `
+                    position: relative;
+                    width: 120px;
+                    border: 2px solid ${isCover ? '#2563eb' : '#e2e8f0'};
+                    border-radius: 8px;
+                    padding: 6px;
+                    background: #fff;
+                    cursor: grab;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 6px;
+                    box-shadow: ${isCover ? '0 0 0 2px rgba(37,99,235,0.2)' : 'none'};
+                `;
+
+                // Silme butonu (x)
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.innerHTML = '&times;';
+                deleteBtn.title = 'Görseli Kaldır';
+                deleteBtn.style.cssText = `
+                    position: absolute;
+                    top: 2px;
+                    right: 2px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    background: #ef4444;
+                    color: #fff;
+                    border: none;
+                    font-size: 14px;
+                    font-weight: bold;
+                    line-height: 1;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    z-index: 2;
+                `;
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    selectedFiles.splice(index, 1);
+                    if (activeCoverNewIndex === index) {
+                        coverNewImageIndexInput.value = selectedFiles.length > 0 ? 0 : -1;
+                    } else if (activeCoverNewIndex > index) {
+                        coverNewImageIndexInput.value = activeCoverNewIndex - 1;
+                    }
+                    renderNewImages();
+                };
+
+                // Görsel önizleme
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.style.cssText = 'width: 100px; height: 100px; object-fit: cover; border-radius: 6px; pointer-events: none;';
+
+                // Kapak butonu
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = isCover ? '★ Kapak' : 'Kapak Yap';
+                btn.style.cssText = `
+                    width: 100%;
+                    padding: 4px;
+                    font-size: 0.75rem;
+                    border-radius: 4px;
+                    border: 1px solid ${isCover ? '#2563eb' : '#cbd5e1'};
+                    background: ${isCover ? '#2563eb' : '#f8fafc'};
+                    color: ${isCover ? '#fff' : '#334155'};
+                    cursor: pointer;
+                    font-weight: 500;
+                `;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    setNewCover(index);
+                };
+
+                // Drag & Drop Sıralama
+                item.ondragstart = () => { dragIndex = index; };
+                item.ondragover = (e) => { e.preventDefault(); };
+                item.ondrop = (e) => {
+                    e.preventDefault();
+                    if (dragIndex === null || dragIndex === index) return;
+
+                    const movedFile = selectedFiles.splice(dragIndex, 1)[0];
+                    selectedFiles.splice(index, 0, movedFile);
+
+                    let curCoverIdx = parseInt(coverNewImageIndexInput.value);
+                    if (curCoverIdx === dragIndex) {
+                        coverNewImageIndexInput.value = index;
+                    } else if (dragIndex < curCoverIdx && index >= curCoverIdx) {
+                        coverNewImageIndexInput.value = curCoverIdx - 1;
+                    } else if (dragIndex > curCoverIdx && index <= curCoverIdx) {
+                        coverNewImageIndexInput.value = curCoverIdx + 1;
+                    }
+
+                    dragIndex = null;
+                    syncInputFiles();
+                    renderNewImages();
+                };
+
+                item.appendChild(deleteBtn);
+                item.appendChild(img);
+                item.appendChild(btn);
+                previewList.appendChild(item);
+            });
+
+            syncInputFiles();
+        }
+
+        function syncInputFiles() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+        }
+    </script>

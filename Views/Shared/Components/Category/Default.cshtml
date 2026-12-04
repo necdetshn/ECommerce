@@ -1,0 +1,11 @@
+@model List<Category>
+    <nav class="nav-bar" id="navBar">
+    <div class="container">
+        <ul class="nav-menu">
+            @foreach(var category in Model)
+            {
+                <li class="nav-menu__item"><a asp-controller="Category" asp-action="Index" asp-route-url="@category.Url" class="nav-menu__link @category.ClassName @(category.Url== ViewBag.selectCategory ? "checkedCategory" : "")">@category.Name</a></li>
+            }
+        </ul>
+    </div>
+</nav>

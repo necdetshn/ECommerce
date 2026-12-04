@@ -1,0 +1,122 @@
+@model SignUp
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-card__header">
+            <div class="auth-card__icon" style="background-color: #f0fdf4; color: #16a34a;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <line x1="19" y1="8" x2="19" y2="14"></line>
+                    <line x1="22" y1="11" x2="16" y2="11"></line>
+                </svg>
+            </div>
+            <h1 class="auth-card__title">Hesap Oluştur</h1>
+            <p class="auth-card__desc">Hemen ücretsiz üye olun ve fırsatlardan yararlanın</p>
+        </div>
+
+        <form asp-controller="Account" asp-action="SignUp" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" class="auth-form" autocomplete="on">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="auth-alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block");"></div>
+
+            <!-- Kullanıcı Adı -->
+            <div class="auth-form-group">
+                <label asp-for="Name" class="auth-form-label">
+                    <span>Kullanıcı Adı</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </span>
+                    <input asp-for="Name" class="auth-input" placeholder="Örn: ahmet123" autofocus />
+                </div>
+                <span asp-validation-for="Name" class="auth-validation-error"></span>
+            </div>
+
+            <!-- E-Posta -->
+            <div class="auth-form-group">
+                <label asp-for="Email" class="auth-form-label">
+                    <span>E-Posta Adresi</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            <polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                    </span>
+                    <input asp-for="Email" type="email" class="auth-input" placeholder="ornek@email.com" />
+                </div>
+                <span asp-validation-for="Email" class="auth-validation-error"></span>
+            </div>
+
+            <!-- Şifre -->
+            <div class="auth-form-group">
+                <label asp-for="Password" class="auth-form-label">
+                    <span>Şifre</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </span>
+                    <input asp-for="Password" type="password" id="signupPasswordInput" class="auth-input" placeholder="En az 6 karakter" />
+                    <button type="button" class="auth-btn-toggle-pass" onclick="togglePasswordVisibility('signupPasswordInput', this)" title="Şifreyi Göster/Gizle" tabindex="-1">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="auth-validation-error"></span>
+            </div>
+
+            <!-- Şifre Tekrar -->
+            <div class="auth-form-group">
+                <label asp-for="ConfirmPassword" class="auth-form-label">
+                    <span>Şifre Tekrar</span>
+                </label>
+                <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </span>
+                    <input asp-for="ConfirmPassword" type="password" id="signupConfirmPasswordInput" class="auth-input" placeholder="Şifrenizi tekrar giriniz" />
+                    <button type="button" class="auth-btn-toggle-pass" onclick="togglePasswordVisibility('signupConfirmPasswordInput', this)" title="Şifreyi Göster/Gizle" tabindex="-1">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="auth-validation-error"></span>
+            </div>
+
+            <!-- Kayıt Ol Butonu -->
+            <button type="submit" class="btn btn--primary btn--block btn--lg" style="margin-top: 0.5rem;">
+                Hesap Oluştur
+            </button>
+        </form>
+
+        <div class="auth-card__footer">
+            Zaten bir hesabınız var mı? 
+            <a asp-controller="Account" asp-action="LogIn" class="auth-link">Giriş Yap</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}

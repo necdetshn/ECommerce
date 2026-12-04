@@ -1,0 +1,71 @@
+@inject DataContext _context
+@using System.Security.Claims
+@using System.Text.Json
+@model Product
+@{
+    bool isFavorited = false;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        {
+            isFavorited = _context.Favorites.Any(f => f.UserId == userId && f.ProductId == Model.Id);
+        }
+    }
+    else
+    {
+        var favoriteJson = Context.Session.GetString("Favorite");
+        if (!string.IsNullOrEmpty(favoriteJson))
+        {
+            var sessionFavorites = JsonSerializer.Deserialize<List<SessionFavorite>>(favoriteJson);
+            isFavorited = sessionFavorites?.Any(f => f.ProductId == Model.Id) == true;
+        }
+    }
+}
+<article class="product-card" data-product-id="@Model.Id" data-category-id="@Model.CategoryId" data-name="@(Model.Name?.ToLower(new System.Globalization.CultureInfo("tr-TR")) ?? "")">
+    <div class="product-card__media">
+        <span class="badge-tag badge-tag--sale">%20 İndirim</span>
+        <button type="button"
+                class="btn-wishlist @(isFavorited ? "is-favorited" : "")"
+                aria-label="Favorilere ekle"
+                data-id="@Model.Id">
+
+            <svg width="20" height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        </button>
+        <a asp-controller="Product" asp-action="Details" asp-route-url="@Model.Url" class="product-card__link">
+            <img src="~/image/product/@Model.Image" alt="@Model.Name" class="product-card__img" />
+        </a>
+    </div>
+    <div class="product-card__content">
+        <span class="product-card__category">@Model.Category?.Name</span>
+        <h3 class="product-card__title">
+            <a asp-controller="Product" asp-action="Details" asp-route-url="@Model.Url">@Model.Name</a>
+        </h3>
+        @* <div class="rating-box">
+            <span class="rating-box__stars">★★★★★</span>
+            <span class="rating-box__count">(84)</span>
+        </div> *@
+        <div class="product-card__footer">
+            <div class="price-container">
+                <span class="price-container__old">@((Model.Price * 1.2).ToString("0.00")) TL</span>
+                <strong class="price-container__current">@(Model.Price.ToString("0.00")) TL</strong>
+            </div>
+            <button type="button" class="btn-cart-add" data-id="@Model.Id" aria-label="Sepete Ekle">
+                <svg style="margin-right:7px" width="25" height="25" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span>Sepete Ekle</span>
+            </button>
+        </div>
+    </div>
+</article>

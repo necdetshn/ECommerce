@@ -1,0 +1,38 @@
+﻿@model List<Product>
+    
+<!-- Hero Banner Bölümü -->
+<section class="hero-section" id="heroSection">
+    <div class="container">
+        <div class="hero-card">
+            <div class="hero-card__content">
+                <span class="hero-card__tag">Özel Lansman</span>
+                <h1 class="hero-card__title">Yeni Nesil Teknolojiyi Keşfet</h1>
+                <p class="hero-card__desc">Tüm Ürünlerde <strong class="badge-tag--sale">%20 İNDİRİM</strong></p>
+                    <div class="hero-card__actions">
+                        <a asp-controller="Product" asp-action="Index" class="btn btn--primary btn--lg">Tüm Ürünler</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vitrin Ürünleri -->
+    <section class="products-section" id="featuredProducts">
+        <div class="container">
+        
+            <div class="section-heading">
+                <div>
+                    <h2 class="section-heading__title">Öne Çıkan Ürünler</h2>
+                    <p class="section-heading__subtitle">En çok tercih edilen haftalık popüler ürünler</p>
+                </div>
+                <a asp-controller="Product" asp-action="Index" class="section-heading__link">Tümünü Gör &rarr;</a>
+            </div>
+
+            <div class="product-grid" id="productGrid">
+                @foreach (var product in Model)
+                {
+                    @await Html.PartialAsync("Partials/_ProductCard", product)
+                }
+            </div>
+        </div>
+    </section>

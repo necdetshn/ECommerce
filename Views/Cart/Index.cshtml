@@ -1,0 +1,899 @@
+@model List<Cart>
+@inject DataContext _context
+@using System.Security.Claims
+@using dotnet_Eticaret.Areas.Admin.Models.Coupon
+@{
+    ViewData["Title"] = "Alışveriş Sepetim";
+    var items = Model?.ToList() ?? new List<Cart>();
+    var subTotal = items.Sum(i => (i.Product?.Price ?? 0) * i.Quantity);
+    var shippingThreshold = 500.0;
+    var shippingCost = subTotal >= shippingThreshold || subTotal == 0 ? 0.0 : 49.90;
+    var grandTotal = subTotal + shippingCost;
+
+    decimal userWallet = 0;
+    if (User.Identity?.IsAuthenticated == true && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId))
+    {
+        userWallet = _context.Users.Where(u => u.Id == currentUserId).Select(w => w.Wallet).FirstOrDefault();
+    }
+
+    var sellerGroups = items
+        .GroupBy(i => new
+        {
+            SellerId = i.Product?.SellerId ?? 0,
+            SellerName = !string.IsNullOrEmpty(i.Product?.User?.Name) ? i.Product.User.Name : "Mağaza"
+        })
+        .ToList();
+
+    var myCoupon = ViewBag.myCoupons as List<Coupon> ?? new List<Coupon>();
+    var sellerCouponRuleMap = _context.CouponRules.Where(r => r.CouponTypeId == 2).ToList();
+}
+
+<div class="container" style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+            <h1 style="font-size: 1.6rem; font-weight: 700; color: #1e293b; margin: 0;">
+                🛍️ Alışveriş Sepetim
+            </h1>
+            <p style="color: #64748b; font-size: 0.88rem; margin: 0.25rem 0 0 0;">
+                Sepetinizde <strong id="cartPageCount">@items.Sum(i => i.Quantity)</strong> adet ürün bulunmaktadır.
+            </p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" style="display: inline-flex; align-items: center; gap: 0.4rem; color: #2563eb; font-size: 0.9rem; font-weight: 600; text-decoration: none;">
+            &larr; Alışverişe Devam Et
+        </a>
+    </div>
+
+    <div id="cartEmptyState" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4rem 2rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); @(items.Any() ? "display: none;" : "")">
+        <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem auto; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 36px; color: #94a3b8;">
+            🛒
+        </div>
+        <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
+            Sepetinizde Henüz Ürün Yok
+        </h2>
+        <p style="color: #64748b; font-size: 0.92rem; max-width: 420px; margin: 0 auto 1.75rem auto;">
+            Aradığınız binlerce kaliteli ürünü hemen keşfedin, sepetinizi doldurup indirimli alışverişin keyfini çıkarın.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn--primary btn--lg" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 2rem; text-decoration: none;">
+            Alışverişe Başla &rarr;
+        </a>
+    </div>
+
+    @if (items.Any())
+    {
+        <div id="cartGrid" style="display: grid; grid-template-columns: 1fr 340px; gap: 1.75rem; align-items: start;">
+            
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                
+                @foreach (var group in sellerGroups)
+                {
+                    var seller = group.Key;
+                    var sellerItems = group.ToList();
+                    var sellerTotal = sellerItems.Sum(x => (x.Product?.Price ?? 0) * x.Quantity);
+
+                    <div class="seller-cart-box" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.25rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 0.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+                                    🏪
+                                </div>
+                                <div>
+                                    <span style="font-size: 0.78rem; color: #64748b; font-weight: 600;">Satıcı:</span>
+                                    <a href="/Seller/@seller.SellerName" style="font-size: 0.95rem; font-weight: 700; color: #1e293b; text-decoration: none; margin-left: 0.25rem;">
+                                        @seller.SellerName
+                                    </a>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.82rem; color: #64748b; display: flex; align-items: center; gap: 0.4rem;">
+                                <span>@sellerItems.Sum(x => x.Quantity) ürün</span>
+                                <span>•</span>
+                                <strong style="color: #0f172a;">@sellerTotal.ToString("N2") TL</strong>
+                            </div>
+                        </div>
+                        @{
+                            var sellerCoupon = myCoupon
+                                .Where(s => s.UserId == seller.SellerId)
+                                .ToList();
+
+                            
+                        }
+                        @if (sellerCoupon.Any())
+                        {
+                            <div class="seller-coupons-bar">
+                                <div class="seller-coupons-title">
+                                    <span>🏷️</span>
+                                    <span>Mağazaya Özel Kuponlar</span>
+                                </div>
+                                <div class="seller-coupons-list">
+                                    @foreach (var item in sellerCoupon)
+                                    {
+                                        var discountText = item.DiscountType == "Percentage" 
+                                            ? $"%{item.DiscountValue} İndirim" 
+                                            : $"{item.DiscountValue:N0} TL İndirim";
+
+                                        <div class="cart-coupon-ticket cart-coupon-ticket--seller" data-id="@item.Id" data-is-combinable="@item.IsCombinable.ToString().ToLower()"> 
+                                            <div class="cart-coupon-ticket-header">
+                                                <span class="cart-coupon-ticket-badge cart-coupon-ticket-badge--seller">
+                                                    @discountText
+                                                </span>
+                                                <button type="button" class="cart-coupon-ticket-btn cart-coupon-ticket-btn--seller cart-coupon-btn" onclick="applyCoupon('@item.Id')">
+                                                    Uygula
+                                                </button>
+                                            </div>
+                                            <div class="cart-coupon-ticket-title" title="@item.Name">@item.Name</div>
+                                            <div class="cart-coupon-ticket-footer">
+                                                <span class="cart-coupon-ticket-code cart-coupon-ticket-code--seller">@item.Code</span>
+                                                @if (item.MinimumOrderAmount > 0)
+                                                {
+                                                    <span class="cart-coupon-ticket-cond">• @item.MinimumOrderAmount TL ve üzeri</span>
+                                                }
+                                                @if (item.IsCombinable)
+                                                {
+                                                    <span style="color: #10b981; font-size: 0.72rem; font-weight: 600;">• Birleşebilir</span>
+                                                }
+                                                else
+                                                {
+                                                    <span style="color: #64748b; font-size: 0.72rem;">• Tek Başına</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 40px; padding: 0.75rem 1.25rem; background: #ffffff; border-bottom: 1px solid #f1f5f9; font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <div>Ürün Bilgisi</div>
+                            <div style="text-align: center;">Birim Fiyat</div>
+                            <div style="text-align: center;">Adet</div>
+                            <div style="text-align: right;">Toplam</div>
+                            <div></div>
+                        </div>
+
+                        <div>
+                            @foreach (var item in sellerItems)
+                            {
+                                var product = item.Product;
+                                if (product == null) continue;
+
+                                var itemTotal = product.Price * item.Quantity;
+                                var firstImage = !string.IsNullOrEmpty(product.Image) 
+                                    ? product.Image.Split(',')[0] 
+                                    : "default.webp";
+
+                                <div class="cart-row" data-product-id="@item.ProductId" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 40px; padding: 1.25rem; align-items: center; border-bottom: 1px solid #f1f5f9; gap: 0.5rem;">
+                                    
+                                    <div style="display: flex; align-items: center; gap: 1rem;">
+                                        <div style="width: 68px; height: 68px; border-radius: 8px; overflow: hidden; background: #f8fafc; border: 1px solid #e2e8f0; flex-shrink: 0;">
+                                            <img src="~/image/product/@item.Product?.Image" 
+                                                alt="@item.Product?.Name" 
+                                                style="width: 100%; height: 100%; object-fit: cover;"
+                                                onerror="this.src='/image/product/default.webp';" />
+                                        </div>
+                                        <div style="min-width: 0;">
+                                            <a asp-controller="Product" asp-action="Details" asp-route-url="@product.Url" 
+                                               style="font-weight: 600; color: #1e293b; text-decoration: none; font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                @product.Name
+                                            </a>
+                                            @if (product.Category != null)
+                                            {
+                                                <small style="display: block; color: #94a3b8; font-size: 0.78rem; margin-top: 2px;">
+                                                    @product.Category.Name
+                                                </small>
+                                            }
+                                            <span style="display: inline-block; font-size: 0.72rem; color: #10b981; font-weight: 600; margin-top: 4px;">
+                                                ✓ Stokta Var
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div style="text-align: center; font-size: 0.92rem; color: #334155; font-weight: 600;">
+                                        @product.Price.ToString("N2") TL
+                                    </div>
+
+                                    <div style="display: flex; justify-content: center; align-items: center;">
+                                        <div class="cart-item__qty-box" style="display: inline-flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">
+                                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" style="display: inline; margin: 0;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <input type="hidden" name="change" value="-1" />
+                                                <button type="submit" 
+                                                        title="@(item.Quantity == 1 ? "Sepetten Kaldır" : "Adet Azalt")"
+                                                        style="width: 32px; height: 32px; border: none; background: #f8fafc; color: #475569; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease;"
+                                                        class="btn-qty btn-qty--minus"
+                                                        data-id="@item.ProductId">
+                                                    @if (item.Quantity == 1)
+                                                    {
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path d="M3 6h18"></path>
+                                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                        </svg>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>-</span>
+                                                    }
+                                                </button>
+                                            </form>
+
+                                            <span class="cart-item__quantity" style="min-width: 36px; text-align: center; font-size: 0.9rem; font-weight: 600; color: #1e293b;">
+                                                @item.Quantity
+                                            </span>
+
+                                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" style="display: inline; margin: 0;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <input type="hidden" name="change" value="1" />
+                                                <button type="submit" 
+                                                        title="Adet Arttır"
+                                                        style="width: 32px; height: 32px; border: none; background: #f8fafc; color: #475569; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease; @(item.Quantity >= (product.Stock) ? "opacity: 0.35;" : "")"
+                                                        class="btn-qty btn-qty--plus"
+                                                        disabled="@(item.Quantity >= (product.Stock))"
+                                                        data-id="@item.ProductId">
+                                                    +
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <div class="cart-item__total" style="text-align: right; font-size: 1rem; color: #0f172a; font-weight: 700;">
+                                        @itemTotal.ToString("N2") TL
+                                    </div>
+
+                                    <div style="text-align: center;">
+                                        <button type="button" class="btn-item-remove" data-id="@item.ProductId" style="background: none; border: none; font-size: 1.3rem; color: #94a3b8; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 6px; transition: color 0.15s ease;" title="Ürünü Sil">
+                                            &times;
+                                        </button>
+                                    </div>
+
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+                }
+
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                    <a asp-controller="Home" asp-action="Index" style="display: inline-flex; align-items: center; gap: 0.4rem; color: #475569; font-size: 0.88rem; font-weight: 600; text-decoration: none;">
+                        &larr; Alışverişe Devam Et
+                    </a>
+                    <form asp-controller="Cart" asp-action="Clear" method="post" onsubmit="return confirm('Sepetteki tüm ürünler silinecek. Onaylıyor musunuz?');">
+                        @Html.AntiForgeryToken()
+                        <button class="clear" type="submit" style="background: none; border: none; color: #ef4444; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                            Sepeti Temizle
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: sticky; top: 1.5rem;">
+                
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0 0 1.25rem 0; padding-bottom: 0.75rem; border-bottom: 1px solid #f1f5f9;">
+                    Sipariş Özeti
+                </h2>
+
+                <div style="margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
+                        <span style="font-size: 0.88rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.4rem;">
+                            <span>🎟️</span> İndirim Kuponu
+                        </span>
+                    </div>
+                    @if(User.Identity?.IsAuthenticated == true)
+                    {
+                        var adminCoupon = myCoupon.Where(s => s.UserId == 1).ToList();
+
+                        @if (adminCoupon.Any())
+                        {
+                            <div class="cart-coupon-list">
+                                @foreach (var item in adminCoupon)
+                                {
+                                    var discountText = item.DiscountType == "Percentage" 
+                                        ? $"%{item.DiscountValue} İndirim" 
+                                        : $"{item.DiscountValue:N0} TL İndirim";
+
+                                    <div class="cart-coupon-ticket cart-coupon-ticket--admin" 
+                                        id="coupon-card-@item.Id"
+                                        data-id="@item.Id"
+                                        data-code="@item.Code"
+                                        data-name="@item.Name"
+                                        data-discount-type="@item.DiscountType" 
+                                        data-discount-val="@item.DiscountValue"
+                                        data-min-amount="@(item.MinimumOrderAmount ?? 0)"
+                                        data-is-combinable="@item.IsCombinable.ToString().ToLower()">
+                                        <div class="cart-coupon-ticket-header">
+                                            <span class="cart-coupon-ticket-badge cart-coupon-ticket-badge--admin">
+                                                @discountText
+                                            </span>
+                                            <button type="button" class="cart-coupon-ticket-btn cart-coupon-ticket-btn--admin cart-coupon-btn" onclick="applyCoupon('@item.Id')">
+                                                Uygula
+                                            </button>
+                                        </div>
+                                        <div class="cart-coupon-ticket-title" title="@item.Name">@item.Name</div>
+                                        <div class="cart-coupon-ticket-footer">
+                                            <span class="cart-coupon-ticket-code cart-coupon-ticket-code--admin">@item.Code</span>
+                                            @if (item.MinimumOrderAmount > 0)
+                                            {
+                                                <span class="cart-coupon-ticket-cond">• @item.MinimumOrderAmount TL ve üzeri</span>
+                                            }
+                                            @if (item.IsCombinable)
+                                            {
+                                                <span style="color: #10b981; font-size: 0.72rem; font-weight: 600;">• Birleşebilir</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #64748b; font-size: 0.72rem;">• Tek Başına</span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div id="appliedCouponsContainer" style="display: none; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem;">
+                                <!-- JavaScript buraya uygulanan kupon rozetlerini basacak -->
+                            </div>
+                        }
+
+                        <input type="hidden" id="couponCodeInput" />
+                        <button type="button" id="btnApplyCoupon" style="display: flex;"></button>
+
+                        <div id="kuponAdd">
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; color: #64748b; display: flex; align-items: center; justify-content: space-between;">
+                            <span>Kupon kullanmak için giriş yapın.</span>
+                            <a href="/Account/Login" style="color: #2563eb; font-weight: 600; text-decoration: none;">Giriş Yap</a>
+                        </div>
+                    }
+                </div>
+
+                <div style="margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
+                        <span style="font-size: 0.88rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.4rem;">
+                            <span>💰</span> Bakiye Kullanımı
+                        </span>
+                        @if (userWallet > 0)
+                        {
+                            <span style="font-size: 0.78rem; color: #2563eb; font-weight: 600;">
+                                Bakiye: @userWallet.ToString("N2") TL
+                            </span>
+                        }
+                    </div>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem;">
+                            <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; user-select: none;">
+                                <input type="checkbox" id="cbUseWallet" style="width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer;" />
+                                <span style="font-size: 0.82rem; font-weight: 600; color: #334155;">
+                                    Bakiyemi bu siparişte kullan
+                                </span>
+                            </label>
+
+                            <div id="walletInputBox" style="display: none; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px dashed #e2e8f0;">
+                                <style>
+                                    #walletAmountInput::-webkit-outer-spin-button,
+                                    #walletAmountInput::-webkit-inner-spin-button {
+                                        -webkit-appearance: none;
+                                        margin: 0;
+                                    }
+                                    #walletAmountInput[type=number] {
+                                        -moz-appearance: textfield;
+                                    }
+                                </style>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                    <span style="font-size: 0.74rem; color: #64748b;">Kullanılacak Tutar</span>
+                                    <button type="button" id="btnUseAllWallet"
+                                            style="background: none; border: none; padding: 0; color: #2563eb; font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                        Tümünü Seç (@((Math.Min(userWallet, (decimal)grandTotal)).ToString("N2")) TL)
+                                    </button>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <input type="number" id="walletAmountInput" placeholder="Tutar (TL)" max="@userWallet.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="1" step="0.01" 
+                                           style="flex: 1; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none; background: #ffffff; transition: border-color 0.15s ease;" />
+                                    <button type="button" id="btnApplyWallet" 
+                                            style="background: #2563eb; color: #ffffff; border: none; padding: 0.55rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.15s ease; white-space: nowrap;">
+                                        Uygula
+                                    </button>
+                                </div>
+                                <div id="walletAppliedBadge" style="display: none; margin-top: 0.5rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.45rem 0.65rem; font-size: 0.78rem; color: #1e40af; justify-content: space-between; align-items: center;">
+                                    <span>✓ <strong id="appliedWalletAmount">0,00 TL</strong> bakiye uygulandı</span>
+                                    <button type="button" id="btnRemoveWallet" style="background: none; border: none; color: #ef4444; font-size: 1.1rem; cursor: pointer; line-height: 1; padding: 0 0.2rem;" title="Bakiyeyi Kaldır">&times;</button>
+                                </div>
+                                <small style="display: block; font-size: 0.72rem; color: #64748b; margin-top: 0.35rem;">
+                                    Kullanmak istediğiniz bakiye tutarını girip Uygula'ya basın.
+                                </small>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; color: #64748b; display: flex; align-items: center; justify-content: space-between;">
+                            <span>Bakiyenizi kullanmak için giriş yapın.</span>
+                            <a href="/Account/Login" style="color: #2563eb; font-weight: 600; text-decoration: none;">Giriş Yap</a>
+                        </div>
+                    }
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.92rem;">
+                    <div style="display: flex; justify-content: space-between; color: #64748b;">
+                        <span>Ürünlerin Toplamı</span>
+                        <strong id="cartSubTotal" style="color: #1e293b;">@subTotal.ToString("N2") TL</strong>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; color: #64748b;">
+                        <span>Kargo Ücreti</span>
+                        @if (shippingCost == 0)
+                        {
+                            <strong id="cartShippingCost" style="color: #10b981;">Ücretsiz</strong>
+                        }
+                        else
+                        {
+                            <strong id="cartShippingCost" style="color: #1e293b;">@shippingCost.ToString("N2") TL</strong>
+                        }
+                    </div>
+
+                    <div id="couponDiscountLine" style="display: none; justify-content: space-between; color: #10b981;">
+                        <span>Kupon İndirimi</span>
+                        <strong id="cartCouponDiscount">-0,00 TL</strong>
+                    </div>
+
+                    <div id="walletDiscountLine" style="display: none; justify-content: space-between; color: #2563eb;">
+                        <span>Kullanılan Bakiye</span>
+                        <strong id="cartWalletDiscount">-0,00 TL</strong>
+                    </div>
+
+                    @if (subTotal < shippingThreshold && subTotal > 0)
+                    {
+                        var remaining = shippingThreshold - subTotal;
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.6rem 0.75rem; font-size: 0.78rem; color: #166534; line-height: 1.4;">
+                            💡 <strong>@remaining.ToString("N2") TL</strong> daha ürün ekleyin, kargo <strong>Ücretsiz</strong> olsun!
+                        </div>
+                    }
+
+                    <div style="border-top: 2px dashed #e2e8f0; margin-top: 0.5rem; padding-top: 1rem; display: flex; justify-content: space-between; align-items: baseline;">
+                        <span style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">Ödenecek Tutar</span>
+                        <strong id="cartGrandTotal" style="font-size: 1.4rem; font-weight: 800; color: #2563eb;">
+                            @grandTotal.ToString("N2") TL
+                        </strong>
+                    </div>
+                </div>
+                <a id="btnCheckout" asp-controller="Cart" asp-action="Checkout" class="btn btn--primary btn--block btn--lg" style="margin-top: 1.5rem; text-decoration: none; text-align: center; display: block; font-weight: 700; box-shadow: 0 4px 14px rgba(37,99,235,0.3); transition: all 0.2s ease;">
+                    @(grandTotal == 0 ? "Siparişi Onayla & Bitir →" : "Ödeme Adımına Geç →")
+                </a>
+
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.78rem; color: #64748b;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #10b981;">🛡️</span>
+                        <span>256-Bit SSL ile Güvenli Ödeme</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #3b82f6;">🔄</span>
+                        <span>14 Gün İçinde Koşulsuz İade</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="color: #f59e0b;">⚡</span>
+                        <span>Hızlı ve Sigortalı Kargo Teslimatı</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<style>
+    @@keyframes modalPop {
+        0% { transform: scale(0.9); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>
+
+<div id="orderSuccessModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
+    <div style="background: #ffffff; border-radius: 16px; padding: 2.25rem 2rem; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); animation: modalPop 0.3s ease;">
+        <div style="width: 72px; height: 72px; background: #dcfce7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem auto;">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">
+            Siparişiniz Oluşturuldu!
+        </h3>
+        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 1.5rem; line-height: 1.5;">
+            Siparişinizin durumunu "Siparişlerim" sayfasından takip edebilirsiniz.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <a href="/Order/Index" style="background: #2563eb; color: #ffffff; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.95rem;">
+                📦 Siparişlerime Git
+            </a>
+            <a href="/" style="background: #f1f5f9; color: #334155; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.95rem;">
+                🏠 Anasayfaya Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const userWalletBalance = @userWallet.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const cbWallet = document.getElementById("cbUseWallet");
+        const walletBox = document.getElementById("walletInputBox");
+        const walletInput = document.getElementById("walletAmountInput");
+        const btnAllWallet = document.getElementById("btnUseAllWallet");
+        const btnApplyWallet = document.getElementById("btnApplyWallet");
+        const btnRemoveWallet = document.getElementById("btnRemoveWallet");
+        const walletAppliedBadge = document.getElementById("walletAppliedBadge");
+        const appliedWalletAmount = document.getElementById("appliedWalletAmount");
+        const walletLine = document.getElementById("walletDiscountLine");
+        const walletDiscountText = document.getElementById("cartWalletDiscount");
+        const btnCheckout = document.getElementById("btnCheckout");
+
+        const couponInput = document.getElementById("couponCodeInput");
+        const btnCoupon = document.getElementById("btnApplyCoupon");
+        const couponBadge = document.getElementById("couponAppliedBadge");
+        const btnRemoveCoupon = document.getElementById("btnRemoveCoupon");
+        const couponLine = document.getElementById("couponDiscountLine");
+        const appliedCouponName = document.getElementById("appliedCouponName");
+
+        let appliedWallet = 0;
+
+        function parsePriceValue(text) {
+            if (!text) return 0;
+            if (typeof parsePrice === "function") {
+                return parsePrice(text);
+            }
+            const clean = text.replace("TL", "").replace(/\./g, "").replace(",", ".").trim();
+            return parseFloat(clean) || 0;
+        }
+
+        function formatPriceValue(amount) {
+            if (typeof formatPrice === "function") {
+                return formatPrice(amount);
+            }
+            return amount.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+        }
+
+        function getBaseTotal() {
+            const subEl = document.getElementById("cartSubTotal");
+            const shipEl = document.getElementById("cartShippingCost");
+            const sub = subEl ? parsePriceValue(subEl.textContent) : 0;
+            const shipText = shipEl ? shipEl.textContent : "";
+            const ship = shipText.includes("Ücretsiz") ? 0 : parsePriceValue(shipText);
+            return Math.max(0, sub + ship);
+        }
+
+        function getCouponDiscount() {
+            const couponLine = document.getElementById("couponDiscountLine");
+            const couponDiscountText = document.getElementById("cartCouponDiscount");
+            if (couponLine && couponLine.style.display !== "none" && couponDiscountText) {
+                return Math.abs(parsePriceValue(couponDiscountText.textContent));
+            }
+            return 0;
+        }
+
+        function getRemainingAfterCoupon() {
+            const baseTotal = getBaseTotal();
+            const couponDiscount = getCouponDiscount();
+            return Math.max(0, baseTotal - couponDiscount);
+        }
+
+        function getAppliedCouponIds() {
+            const ids = [];
+            const container = document.getElementById("appliedCouponsContainer");
+            if (container) {
+                const badges = container.querySelectorAll("[id^='applied-badge-']");
+                badges.forEach(b => {
+                    const id = b.getAttribute("data-id");
+                    if (id) ids.push(id);
+                });
+            }
+            return ids.join(",");
+        }
+
+        function getMaxUsableWallet() {
+            const remaining = getRemainingAfterCoupon();
+            return Math.min(userWalletBalance, remaining);
+        }
+
+        function updateWalletUI() {
+            const maxUsable = getMaxUsableWallet();
+            if (btnAllWallet) {
+                btnAllWallet.textContent = "Tümünü Seç (" + formatPriceValue(maxUsable) + ")";
+            }
+
+            if (walletInput) {
+                walletInput.max = maxUsable.toFixed(2);
+            }
+
+            // Kupon uygulandığında kalan tutar uygulanan bakiyeden küçük kaldıysa otomatik aşağı çek
+            if (appliedWallet > maxUsable) {
+                if (maxUsable > 0) {
+                    appliedWallet = Math.round(maxUsable * 100) / 100;
+                    const formatted = formatPriceValue(appliedWallet);
+                    if (walletInput) walletInput.value = appliedWallet.toFixed(2);
+                    if (walletDiscountText) walletDiscountText.textContent = "-" + formatted;
+                    if (appliedWalletAmount) appliedWalletAmount.textContent = formatted;
+                } else {
+                    removeWallet();
+                }
+            }
+        }
+
+        function updateGrandTotalDisplay() {
+            const remainingAfterCoupon = getRemainingAfterCoupon();
+            updateWalletUI();
+
+            const finalTotal = Math.max(0, remainingAfterCoupon - appliedWallet);
+            const grandTotalEl = document.getElementById("cartGrandTotal");
+            if (grandTotalEl) {
+                const formatted = formatPriceValue(finalTotal);
+                if (typeof animateValue === "function") {
+                    animateValue("#cartGrandTotal", formatted);
+                } else {
+                    grandTotalEl.textContent = formatted;
+                }
+            }
+
+            if (btnCheckout) {
+                const couponIds = getAppliedCouponIds();
+                if (finalTotal === 0) {
+                    btnCheckout.textContent = "Siparişi Onayla & Bitir →";
+                    btnCheckout.style.background = "#10b981";
+                    btnCheckout.style.boxShadow = "0 4px 14px rgba(16, 185, 129, 0.3)";
+                    btnCheckout.href = "javascript:void(0);";
+                } else {
+                    btnCheckout.textContent = "Ödeme Adımına Geç →";
+                    btnCheckout.style.background = "#2563eb";
+                    btnCheckout.style.boxShadow = "0 4px 14px rgba(37, 99, 235, 0.3)";
+                    let checkoutUrl = "/Cart/Checkout";
+                    const params = [];
+                    if (appliedWallet > 0) {
+                        params.push("walletUsed=" + encodeURIComponent(appliedWallet));
+                    }
+                    if (couponIds) {
+                        params.push("couponIds=" + encodeURIComponent(couponIds));
+                    }
+                    if (params.length > 0) {
+                        checkoutUrl += "?" + params.join("&");
+                    }
+                    btnCheckout.href = checkoutUrl;
+                }
+            }
+        }
+
+        function applyWallet() {
+            if (!walletInput) return;
+            const maxUsable = getMaxUsableWallet();
+            let amount = parseFloat(walletInput.value);
+
+            if (isNaN(amount) || amount <= 0) {
+                errorAlert("Lütfen kullanmak istediğiniz geçerli bir bakiye tutarı girin.");
+                walletInput.focus();
+                return;
+            }
+
+            if (userWalletBalance <= 0) {
+                errorAlert("Yetersiz bakiye! Cüzdanınızda kullanılabilir bakiye bulunmamaktadır.");
+                removeWallet();
+                return;
+            }
+
+            if (maxUsable <= 0) {
+                errorAlert("Kupon indiriminiz ödenecek tutarın tamamını karşıladığı için bakiye kullanılamaz.");
+                removeWallet();
+                return;
+            }
+
+            if (amount > userWalletBalance) {
+                errorAlert("Yetersiz bakiye! Cüzdan bakiyeniz: " + formatPriceValue(userWalletBalance));
+                amount = maxUsable;
+                walletInput.value = amount.toFixed(2);
+            }
+
+            if (amount > maxUsable) {
+                amount = maxUsable;
+                walletInput.value = amount.toFixed(2);
+            }
+
+            appliedWallet = Math.round(amount * 100) / 100;
+            const discountFormatted = formatPriceValue(appliedWallet);
+
+            if (walletDiscountText && walletLine) {
+                walletDiscountText.textContent = "-" + discountFormatted;
+                walletLine.style.display = "flex";
+            }
+
+            if (appliedWalletAmount && walletAppliedBadge) {
+                appliedWalletAmount.textContent = discountFormatted;
+                walletAppliedBadge.style.display = "flex";
+            }
+
+            updateGrandTotalDisplay();
+        }
+
+        function removeWallet() {
+            appliedWallet = 0;
+            if (walletInput) walletInput.value = "";
+            if (walletLine) walletLine.style.display = "none";
+            if (walletAppliedBadge) walletAppliedBadge.style.display = "none";
+            updateGrandTotalDisplay();
+        }
+
+        if (cbWallet && walletBox) {
+            cbWallet.addEventListener("change", function () {
+                if (this.checked) {
+                    if (userWalletBalance <= 0) {
+                        errorAlert("Cüzdanınızda kullanılabilir bakiye bulunmamaktadır.");
+                        this.checked = false;
+                        walletBox.style.display = "none";
+                        return;
+                    }
+                    const maxUsable = getMaxUsableWallet();
+                    if (maxUsable <= 0) {
+                        errorAlert("Kupon indiriminiz ödenecek tutarı sıfırladığı için bakiye kullanılamaz.");
+                        this.checked = false;
+                        walletBox.style.display = "none";
+                        return;
+                    }
+                    walletBox.style.display = "block";
+                    if (!walletInput.value) {
+                        walletInput.value = maxUsable.toFixed(2);
+                    }
+                    if (btnAllWallet) {
+                        btnAllWallet.textContent = "Tümünü Seç (" + formatPriceValue(maxUsable) + ")";
+                    }
+                } else {
+                    walletBox.style.display = "none";
+                    removeWallet();
+                }
+            });
+        }
+
+        if (btnAllWallet && walletInput) {
+            btnAllWallet.addEventListener("click", function () {
+                const maxUsable = getMaxUsableWallet();
+                if (userWalletBalance <= 0) {
+                    errorAlert("Yetersiz bakiye! Cüzdanınızda kullanılabilir bakiye bulunmamaktadır.");
+                    return;
+                }
+                if (maxUsable <= 0) {
+                    errorAlert("Ödenecek tutar kalmadığı için bakiye kullanılamaz.");
+                    return;
+                }
+                walletInput.value = maxUsable.toFixed(2);
+                applyWallet();
+            });
+        }
+
+        if (btnApplyWallet) {
+            btnApplyWallet.addEventListener("click", function () {
+                applyWallet();
+            });
+        }
+
+        if (btnRemoveWallet) {
+            btnRemoveWallet.addEventListener("click", function () {
+                removeWallet();
+            });
+        }
+
+        if (walletInput) {
+            walletInput.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    applyWallet();
+                }
+            });
+        }
+
+        if (btnCheckout) {
+            btnCheckout.addEventListener("click", function (e) {
+                const remaining = getRemainingAfterCoupon();
+                const finalTotal = Math.max(0, remaining - appliedWallet);
+                const couponIds = getAppliedCouponIds();
+
+                if (finalTotal === 0) {
+                    e.preventDefault();
+                    btnCheckout.textContent = "Sipariş Oluşturuluyor...";
+                    btnCheckout.style.pointerEvents = "none";
+
+                    $.ajax({
+                        url: "/Cart/Checkout",
+                        type: "POST",
+                        data: {
+                            paymentMethodId: 1,
+                            walletUsed: appliedWallet,
+                            couponIds: couponIds
+                        },
+                        dataType: "json",
+                        success: function (res) {
+                            if (res.success) {
+                                const modal = document.getElementById("orderSuccessModal");
+                                if (modal) modal.style.display = "flex";
+
+                                $("#cartBadge").text("0");
+                                $("#cartTotalHeader").text("0,00 TL");
+                                $("#cartDrawerCount").text("0");
+                                $("#cartDrawerTotal").text("0,00 TL");
+                                $("#cartPageCount").text("0");
+                                $("#cartGrid").hide();
+                                $("#cartEmptyState").show();
+                            } else {
+                                errorAlert(res.message || "Sipariş oluşturulamadı.");
+                                btnCheckout.textContent = "Siparişi Onayla & Bitir →";
+                                btnCheckout.style.pointerEvents = "auto";
+                            }
+                        },
+                        error: function () {
+                            errorAlert("Sipariş verilirken bir hata oluştu.");
+                            btnCheckout.textContent = "Siparişi Onayla & Bitir →";
+                            btnCheckout.style.pointerEvents = "auto";
+                        }
+                    });
+                } else {
+                    let checkoutUrl = "/Cart/Checkout";
+                    const params = [];
+                    if (appliedWallet > 0) {
+                        params.push("walletUsed=" + encodeURIComponent(appliedWallet));
+                    }
+                    if (couponIds) {
+                        params.push("couponIds=" + encodeURIComponent(couponIds));
+                    }
+                    if (params.length > 0) {
+                        checkoutUrl += "?" + params.join("&");
+                    }
+                    btnCheckout.href = checkoutUrl;
+                }
+            });
+        }
+
+        if (btnCoupon && couponInput) {
+            btnCoupon.addEventListener("click", function () {
+                const code = couponInput.value.trim();
+                if (code) {
+                    if (appliedCouponName) appliedCouponName.textContent = code.toUpperCase();
+                    if (couponBadge) couponBadge.style.display = "flex";
+                    if (couponLine) couponLine.style.display = "flex";
+                }
+            });
+        }
+
+        if (btnRemoveCoupon) {
+            btnRemoveCoupon.addEventListener("click", function () {
+                if (couponInput) couponInput.value = "";
+                if (couponBadge) couponBadge.style.display = "none";
+                if (couponLine) couponLine.style.display = "none";
+            });
+        }
+
+        if (window.jQuery) {
+            $(document).ajaxSuccess(function (event, xhr, settings) {
+                if (settings.url && (settings.url.includes("UpdateQuantity") || settings.url.includes("RemoveFromCart"))) {
+                    setTimeout(function () {
+                        if (appliedWallet > 0) {
+                            const baseTotal = getBaseTotal();
+                            if (appliedWallet > baseTotal) {
+                                appliedWallet = baseTotal;
+                                const formatted = formatPriceValue(appliedWallet);
+                                if (walletDiscountText) walletDiscountText.textContent = "-" + formatted;
+                                if (appliedWalletAmount) appliedWalletAmount.textContent = formatted;
+                            }
+                            updateGrandTotalDisplay();
+                        }
+                    }, 450);
+                }
+            });
+        }
+
+        window.updateGrandTotalDisplay = updateGrandTotalDisplay;
+        updateGrandTotalDisplay();
+    });
+</script>

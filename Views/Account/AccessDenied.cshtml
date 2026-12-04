@@ -1,0 +1,357 @@
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Erişim Reddedildi • 403";
+    var userRoles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
+    var userName = User.Identity?.Name ?? "Misafir";
+    var userInitial = string.IsNullOrEmpty(userName) ? "?" : userName.Substring(0, 1).ToUpper();
+}
+
+<style>
+    .denied-wrapper {
+        min-height: calc(100vh - 260px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1.5rem;
+        position: relative;
+    }
+
+    .denied-glow-bg {
+        position: absolute;
+        width: 520px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(239, 68, 68, 0.09) 0%, rgba(239, 68, 68, 0) 70%);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .denied-card {
+        position: relative;
+        z-index: 1;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.03);
+        max-width: 520px;
+        width: 100%;
+        padding: 3rem 2.25rem 2.5rem;
+        text-align: center;
+    }
+
+    .denied-visual-box {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.25rem;
+        width: 100%;
+        height: 110px;
+    }
+
+    .denied-403-watermark {
+        font-size: 7.5rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -6px;
+        color: #f1f5f9;
+        user-select: none;
+        position: absolute;
+    }
+
+    .denied-icon-floating {
+        position: relative;
+        z-index: 2;
+        width: 78px;
+        height: 78px;
+        background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+        border: 2px solid #fee2e2;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        box-shadow: 0 14px 28px -6px rgba(239, 68, 68, 0.22), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        animation: floatLock 3s ease-in-out infinite alternate;
+    }
+
+    @@keyframes floatLock {
+        0% { transform: translateY(0px) rotate(0deg); }
+        100% { transform: translateY(-7px) rotate(-2deg); }
+    }
+
+    .denied-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fee2e2;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.35rem 0.85rem;
+        border-radius: 9999px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+    }
+
+    .pulse-dot {
+        width: 7px;
+        height: 7px;
+        background-color: #dc2626;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+        animation: pulseEffect 1.8s infinite;
+    }
+
+    @@keyframes pulseEffect {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .denied-title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .denied-desc {
+        color: #64748b;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.75rem;
+        max-width: 440px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .denied-user-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.85rem 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        text-align: left;
+    }
+
+    .user-avatar-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-avatar-circle {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+        color: #ffffff;
+        font-weight: 700;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .user-name-text {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 0.9rem;
+        line-height: 1.2;
+    }
+
+    .user-subtitle {
+        font-size: 0.78rem;
+        color: #64748b;
+    }
+
+    .role-badge-tag {
+        background: #e2e8f0;
+        color: #334155;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.65rem;
+        border-radius: 6px;
+    }
+
+    .denied-hint-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 2rem;
+        text-align: left;
+        display: flex;
+        gap: 0.65rem;
+        align-items: flex-start;
+    }
+
+    .denied-hint-box svg {
+        color: #f59e0b;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .denied-hint-text {
+        font-size: 0.83rem;
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    .denied-actions-row {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-denied-primary {
+        background: #0f172a;
+        color: #ffffff !important;
+        padding: 0.75rem 1.4rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        border: 1px solid #0f172a;
+        text-decoration: none;
+    }
+
+    .btn-denied-primary:hover {
+        background: #1e293b;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-denied-outline {
+        background: #ffffff;
+        color: #334155 !important;
+        padding: 0.75rem 1.4rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        border: 1px solid #cbd5e1;
+        text-decoration: none;
+    }
+
+    .btn-denied-outline:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a !important;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="denied-wrapper">
+    <div class="denied-glow-bg"></div>
+
+    <div class="denied-card">
+        
+        <!-- Görsel Kahraman Alanı (403 Watermark + Floating Kilit) -->
+        <div class="denied-visual-box">
+            <div class="denied-403-watermark">403</div>
+            <div class="denied-icon-floating">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    <line x1="12" y1="15" x2="12" y2="17"></line>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Rozet -->
+        <div>
+            <div class="denied-badge">
+                <span class="pulse-dot"></span>
+                <span>Yetki Kısıtlaması</span>
+            </div>
+        </div>
+
+        <!-- Başlık & Açıklama -->
+        <h1 class="denied-title">Bu Alana Erişim İzniniz Yok</h1>
+        <p class="denied-desc">
+            Ulaşmaya çalıştığınız sayfa veya işlem, yalnızca özel yetkiye sahip kullanıcılara (Yönetici veya Satıcı) açıktır.
+        </p>
+
+        <!-- Oturum Açmış Kullanıcı Kartı -->
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="denied-user-card">
+                <div class="user-avatar-wrap">
+                    <div class="user-avatar-circle">
+                        @userInitial
+                    </div>
+                    <div class="user-info-text">
+                        <span class="name">@userName</span>
+                        <span class="user-subtitle">Aktif Oturum Sahibi</span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="role-badge-tag">
+                        @(userRoles.Any() ? string.Join(", ", userRoles) : "Müşteri / Üye")
+                    </span>
+                </div>
+            </div>
+        }
+
+        <!-- Bilgilendirme Notu -->
+        <div class="denied-hint-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div class="denied-hint-text">
+                Farklı bir yönetici veya satıcı hesabınız varsa, lütfen o hesapla oturum açın ya da ana sayfaya geri dönün.
+            </div>
+        </div>
+
+        <!-- Aksiyon Butonları -->
+        <div class="denied-actions-row">
+            <a href="/" class="btn-denied-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Anasayfaya Dön</span>
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Account" asp-action="LogOut" class="btn-denied-outline">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Farklı Hesapla Giriş</span>
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="LogIn" class="btn-denied-outline">
+                    <span>Giriş Yap</span>
+                </a>
+            }
+        </div>
+
+    </div>
+</div>

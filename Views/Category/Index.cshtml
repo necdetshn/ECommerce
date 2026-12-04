@@ -1,0 +1,40 @@
+@model List<Product>
+@{
+    var category = ViewBag.realCategory;
+    
+    ViewData["Title"] = category.Name;
+}
+
+<section class="products-section" id="featuredProducts">
+    <div class="container">
+        <!-- Ekmek Kırıntısı (Breadcrumb) Navigasyonu -->
+        <nav class="breadcrumb-nav" aria-label="Gezinme Yolu" style="margin-bottom: 1.25rem;">
+            <ol class="breadcrumb" style="list-style-type: none">
+                <li class="breadcrumb__item">
+                    <a asp-controller="Home" asp-action="Index" class="breadcrumb__link">Ana Sayfa</a>
+                </li>
+                <li class="breadcrumb__item">
+                    <a href="/Product" class="breadcrumb__link">Kategori</a>
+                </li>
+                <li class="breadcrumb__item breadcrumb__item--active" aria-current="page">
+                    @category.Name
+                </li>
+            </ol>
+        </nav>
+
+        <div class="section-heading">
+            <div>
+                <h2 class="section-heading__title">@category.Name</h2>
+                <p class="section-heading__subtitle">Toplam @Model.Count ürün listelendi</p>
+            </div>
+            <a href="/Product" class="section-heading__link">Tümünü Gör &rarr;</a>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            @foreach (var product in Model)
+            {
+                @await Html.PartialAsync("Partials/_ProductCard", product)
+            }
+        </div>
+    </div>
+</section>

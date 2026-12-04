@@ -1,0 +1,116 @@
+@model Order
+@{
+    var items = ViewBag.Items as List<OrderItem> ?? new List<OrderItem>();
+    var histories = ViewBag.Histories as List<OrderStatuHistory> ?? new List<OrderStatuHistory>();
+    var orderTotal = items.Sum(x => x.ProductPrice * x.Quantity);
+    var sellerNames = items.Select(i => i.Product?.User?.Name).Where(n => !string.IsNullOrEmpty(n)).Distinct().ToList();
+    var sellerDisplay = sellerNames.Any() ? string.Join(", ", sellerNames) : "Satıcı Belirtilmedi";
+}
+
+<div style="padding: 0.25rem 0;">
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-bottom: 1.25rem; font-size: 0.85rem;">
+        <div style="background: #f8fafc; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="color: #64748b; font-size: 0.72rem; display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Müşteri Bilgisi</span>
+            <strong style="color: #1e293b; display: block; margin-top: 4px; font-size: 0.92rem;">@(Model.User?.Name ?? "Müşteri")</strong>
+            @if (!string.IsNullOrEmpty(Model.User?.Email))
+            {
+                <small style="color: #94a3b8; word-break: break-all; font-size: 0.75rem;">@Model.User.Email</small>
+            }
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="color: #64748b; font-size: 0.72rem; display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Satıcı Bilgisi</span>
+            <strong style="color: #2563eb; display: block; margin-top: 4px; font-size: 0.92rem;">@sellerDisplay</strong>
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="color: #64748b; font-size: 0.72rem; display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Sipariş Tarihi</span>
+            <strong style="color: #1e293b; display: block; margin-top: 4px; font-size: 0.92rem;">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</strong>
+        </div>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <span style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">
+                Sipariş Durum Geçmişi
+            </span>
+            <span class="admin-badge admin-badge-info">
+                Güncel: @(Model.OrderStatu?.Name ?? "Sipariş")
+            </span>
+        </div>
+
+        @if (!histories.Any())
+        {
+            <div style="font-size: 0.82rem; color: #94a3b8; padding: 0.5rem 0;">
+                Henüz kayıtlı durum geçmişi bulunmuyor.
+            </div>
+        }
+        else
+        {
+            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                @foreach (var h in histories)
+                {
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; background: #ffffff; border: 1px solid #edf2f7; border-radius: 6px;">
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background: #2563eb;"></span>
+                            <strong style="color: #1e293b; font-size: 0.85rem;">@(h.OrderStatu?.Name ?? "Durum")</strong>
+                        </div>
+                        <span style="font-size: 0.78rem; color: #64748b; font-family: monospace;">
+                            @h.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div style="margin-bottom: 1.25rem;">
+        <span style="display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 0.6rem; letter-spacing: 0.5px;">
+            Sipariş Edilen Ürünler (@items.Sum(x => x.Quantity) Adet)
+        </span>
+        <div style="max-height: 280px; overflow-y: auto; padding-right: 2px;">
+            @foreach (var item in items)
+            {
+                var productImage = !string.IsNullOrEmpty(item.Product?.Image)
+                    ? item.Product.Image.Split(',')[0]
+                    : "placeholder.png";
+                var sellerName = item.Product?.User?.Name ?? "Satıcı Belirtilmedi";
+                var itemTotal = item.ProductPrice * item.Quantity;
+
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 0;">
+                        <div style="width: 48px; height: 48px; border-radius: 6px; overflow: hidden; border: 1px solid #e2e8f0; background: #fff; flex-shrink: 0;">
+                            <img src="~/image/product/@productImage" 
+                                 alt="@item.ProductName" 
+                                 style="width: 100%; height: 100%; object-fit: cover;" 
+                                 onerror="this.src='/image/placeholder.png';" />
+                        </div>
+                        <div style="min-width: 0;">
+                            <h5 style="margin: 0; font-size: 0.88rem; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;">
+                                @item.ProductName
+                            </h5>
+                            <div style="font-size: 0.75rem; color: #2563eb; font-weight: 600; margin-top: 2px;">
+                                Satıcı: <span style="color: #475569; font-weight: 500;">@sellerName</span>
+                            </div>
+                            <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                                @item.ProductPrice.ToString("N2") TL &times; @item.Quantity Adet
+                            </div>
+                        </div>
+                    </div>
+                    <strong style="color: #1e293b; font-size: 0.92rem; white-space: nowrap;">
+                        @itemTotal.ToString("N2") TL
+                    </strong>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <span style="font-weight: 600; color: #1e40af; font-size: 0.92rem;">Toplam Sipariş Tutarı:</span>
+        <strong style="font-size: 1.2rem; font-weight: 800; color: #1d4ed8;">@orderTotal.ToString("N2") TL</strong>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+        <button type="button" class="btn-admin btn-admin-light" onclick="closeFormModal()">
+            Kapat
+        </button>
+    </div>
+</div>

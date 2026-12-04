@@ -1,0 +1,88 @@
+@model IEnumerable<Favorite>
+@{
+    ViewData["Title"] = "Favorilerim";
+    var items = Model?.ToList() ?? new List<Favorite>();
+    var totalCount = items.Count;
+}
+
+<div class="favorites-page" style="margin-top: 1.5rem; margin-bottom: 3.5rem;">
+    <div class="container">
+
+        <!-- Ekmek Kırıntısı (Breadcrumb) Navigasyonu -->
+        <nav class="breadcrumb-nav" aria-label="Gezinme Yolu" style="margin-bottom: 1.5rem;">
+            <ol class="breadcrumb" style="display: flex; gap: 0.5rem; align-items: center; list-style: none; font-size: 0.88rem; color: #64748b; padding: 0; margin: 0;">
+                <li class="breadcrumb__item">
+                    <a asp-controller="Home" asp-action="Index" style="color: #2563eb; text-decoration: none;">Ana Sayfa</a>
+                </li>
+                <li class="breadcrumb__item breadcrumb__item--active" aria-current="page" style="color: #1e293b; font-weight: 600;">
+                    Favorilerim
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Başlık ve Özet Bilgi -->
+        <div class="section-heading" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 class="section-heading__title" style="display: flex; align-items: center; gap: 0.6rem; margin: 0;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    Favori Ürünlerim
+                </h1>
+                <p class="section-heading__subtitle" style="margin-top: 0.35rem; color: #64748b;">
+                    @if (totalCount > 0)
+                    {
+                        <span>Favori listenizde toplam <strong>@totalCount</strong> ürün bulunmaktadır.</span>
+                    }
+                    else
+                    {
+                        <span>Beğendiğiniz ve daha sonra incelemek istediğiniz ürünleri burada bulabilirsiniz.</span>
+                    }
+                </p>
+            </div>
+
+            @if (totalCount > 0)
+            {
+                <a asp-controller="Product" asp-action="Index" class="section-heading__link" style="display: inline-flex; align-items: center; gap: 0.4rem; color: #2563eb; font-weight: 600; text-decoration: none;">
+                    Alışverişe Devam Et &rarr;
+                </a>
+            }
+        </div>
+
+        @if (totalCount == 0)
+        {
+            <!-- Boş Favori Listesi Durumu -->
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4.5rem 2rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem auto; border-radius: 50%; background: #fef2f2; display: flex; align-items: center; justify-content: center; color: #ef4444;">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
+                    Favori Listeniz Henüz Boş
+                </h2>
+                <p style="color: #64748b; font-size: 0.95rem; max-width: 460px; margin: 0 auto 1.75rem auto; line-height: 1.6;">
+                    Henüz hiçbir ürünü favorilerinize eklemediniz. Beğendiğiniz ürünlerin üzerindeki kalp simgesine tıklayarak buraya kaydedebilir, dilediğiniz an inceleyebilirsiniz.
+                </p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn--primary btn--lg" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 2.2rem; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                    Ürünleri Keşfet &rarr;
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- Favori Ürünler Listesi -->
+            <div class="product-grid" id="productGrid">
+                @foreach (var item in items)
+                {
+                    if (item.Product != null)
+                    {
+                        @await Html.PartialAsync("Partials/_ProductCard", item.Product)
+                    }
+                }
+            </div>
+        }
+
+    </div>
+</div>
+

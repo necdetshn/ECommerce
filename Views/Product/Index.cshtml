@@ -1,0 +1,53 @@
+@model List<Product>
+
+<section class="products-section" id="featuredProducts">
+    <div class="container"> 
+        <div class="section-heading">
+            <div>
+                <h2 class="section-heading__title">@(ViewBag.CategoryName ?? "Tüm Ürünler")</h2>
+                <p class="section-heading__subtitle">Toplam <span id="totalCount">@ViewBag.TotalCount</span> ürün listelendi</p>
+            </div>
+            <a href="/Product" class="section-heading__link">Tümünü Gör &rarr;</a>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            @foreach (var product in Model)
+            {
+                @await Html.PartialAsync("Partials/_ProductCard", product)
+            }
+        </div>
+    </div>
+</section>
+<script>
+    let i = @Model.Count;
+    let hasMore = i < @ViewBag.TotalCount;
+
+    const q = new URLSearchParams(window.location.search).get("q") || "";
+
+    window.addEventListener("scroll", function () {
+
+        const isBottom =
+            window.scrollY + window.innerHeight >=
+            document.documentElement.scrollHeight - 100;
+
+        if (!isBottom || !hasMore) {
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("Index", "Product")',
+            type: "GET",
+            data: {i : i, q : q},
+            success: function (response) {
+                $("#productGrid").append(response);
+                i += 8;
+                if (i > @ViewBag.TotalCount) {
+                    hasMore = false;
+                }
+                $("#totalCount").html(@ViewBag.TotalCount)
+            },
+        });
+    });
+
+    //1. IntersectionObserver Kullanmak (En Modern ve Performanslı Yol)
+</script>

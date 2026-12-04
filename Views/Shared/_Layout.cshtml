@@ -1,0 +1,97 @@
+@{
+    var successMessage = TempData["SuccessMessage"] as string;
+    var infoMessage = TempData["InfoMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+<!DOCTYPE html>
+<html lang="tr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>E-Ticaret Platformu</title>
+        <link rel="stylesheet" href="~/css/site.css">
+    </head>
+    <body class="site-body">
+        <!-- Üst Bilgi Çubuğu -->
+        @await Html.PartialAsync("Partials/_Topbar")
+
+        <!-- Ana Header -->
+        @await Html.PartialAsync("Partials/_Header")
+
+        <!-- Kategori Menüsü -->
+        @await Component.InvokeAsync("Category")
+
+
+        <!-- Ana İçerik -->
+        <main class="main-content" id="mainContent" style="margin-top: 20px">
+            @if (successMessage != null || infoMessage != null || errorMessage != null)
+            {
+                <div class="container" aria-live="polite" style="text-align: center">
+                    @if (successMessage != null)
+                    {
+                        <div class="auth-alert-success" role="status">@successMessage</div>
+                    }
+                    @if (infoMessage != null)
+                    {
+                        <div class="auth-alert-info" role="status">@infoMessage</div>
+                    }
+                    @if (errorMessage != null)
+                    {
+                        <div class="auth-alert-danger" role="alert">@errorMessage</div>
+                    }
+                </div>
+            }
+            <script src="~/lib/jquery/dist/jquery.min.js"></script>
+            @RenderBody()                         
+        </main>
+
+        <!-- Yan Sepet Paneli (Cart Drawer) -->
+        <div id="cartDrawerContainer">
+            @await Component.InvokeAsync("CartDrawer")
+        </div>
+
+        <!-- Footer -->
+        @await Html.PartialAsync("Partials/_Footer")
+
+        
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        <script src="~/js/cart-favorite.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+
+        
+        <div id="formModalBackdrop" style="display:none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;" onclick="if(event.target === this) closeFormModal()">
+            <div onclick="event.stopPropagation()" style="width: 100%; max-width: 600px; max-height: 85vh; display: flex; flex-direction: column; background: #ffffff; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e2e8f0; overflow: hidden;">
+                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; background: #ffffff;">
+                    <h3 id="formModalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0f172a;"></h3>
+                    <button type="button" onclick="closeFormModal()" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 1.25rem; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
+                </div>
+                <div id="formModalBody" style="flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem;">
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openFormModal(url, title) {
+                document.getElementById('formModalTitle').innerText = title;
+                $("#formModalBody").html('<div style="text-align:center; padding: 2rem; color: #64748b;">Yükleniyor...</div>');
+                $('#formModalBackdrop').css({ display: "flex" });
+                $.ajax({
+                    url: url,
+                    type: "GET",
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    success: function (html) {
+                        $("#formModalBody").html(html);
+                    },
+                    error: function () {
+                        $("#formModalBody").html('<div style="text-align:center; padding: 2rem; color: #dc2626;">Bakiye geçmişi yüklenirken bir hata oluştu.<br><button type="button" onclick="closeFormModal()" style="margin-top:10px; padding: 0.35rem 0.8rem; cursor:pointer;">Kapat</button></div>');
+                    }
+                });
+            }
+
+            function closeFormModal() {
+                $('#formModalBackdrop').css({ display: "none" });
+                $("#formModalBody").empty();
+            }
+        </script>
+    </body>
+</html>

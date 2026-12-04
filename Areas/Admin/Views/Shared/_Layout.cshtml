@@ -1,0 +1,493 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var userName = User.Identity?.Name ?? "Kullanıcı";
+    var userInitial = !string.IsNullOrEmpty(userName) ? userName.Substring(0, 1).ToUpper() : "Y";
+    var userRole = User.IsInRole("Admin") ? "Yönetici" : (User.IsInRole("Seller") ? "Satıcı" : "Yetkili");
+    var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewData["Title"]) - @(User.IsInRole("Seller") ? "Satıcı Paneli" : "Yönetim Paneli")</title>
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="admin-backdrop" id="adminBackdrop"></div>
+
+    <div class="admin-container">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar__brand">
+                <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="brand-link">
+                    <div class="brand-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                            <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+                            <path d="M2 7h20"/>
+                        </svg>
+                    </div>
+                    <div class="brand-info">
+                        <span class="brand-text">E-Ticaret</span>
+                        <span class="brand-badge">@(User.IsInRole("Seller") ? "Satıcı Paneli" : "Yönetim Paneli")</span>
+                    </div>
+                </a>
+            </div>
+            <div style="padding: 0.65rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <a asp-area="" asp-controller="Home" asp-action="Index" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 0.85rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: #cbd5e1; font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.12)'; this.style.color='#ffffff';" onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.color='#cbd5e1';">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Siteye Geri Dön</span>
+                </a>
+            </div>
+
+            <nav class="admin-sidebar__nav">
+                @if (User.IsInRole("Seller") || User.IsInRole("Admin"))
+                {
+                    <div class="nav-heading">Genel</div>
+                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" 
+                    class="nav-item @(currentController == "Home" ? "is-active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="7" height="9" x="3" y="3" rx="1"/>
+                            <rect width="7" height="5" x="14" y="3" rx="1"/>
+                            <rect width="7" height="9" x="14" y="12" rx="1"/>
+                            <rect width="7" height="5" x="3" y="16" rx="1"/>
+                        </svg>
+                        <span>Genel Bakış</span>
+                    </a>
+                    <div class="nav-heading">KATALOG & SATIŞ</div>
+                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" 
+                    class="nav-item @(currentController == "Category" ? "is-active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                        </svg>
+                        <span>Kategoriler</span>
+                    </a>
+                    <a asp-area="Admin" asp-controller="Product" asp-action="Index" 
+                    class="nav-item @(currentController == "Product" ? "is-active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m7.5 4.27 9 5.15"/>
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <path d="m3.3 7 8.7 5 8.7-5"/>
+                            <path d="M12 22V12"/>
+                        </svg>
+                        <span>Ürünler</span>
+                    </a>
+                    <a asp-area="Admin" asp-controller="Coupon" asp-action="Index" class="nav-item @(currentController == "Coupon" ? "is-active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 5h16a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 1 2-2Z"/>
+                            <path d="m9 15 6-6"/>
+                            <circle cx="9" cy="9" r="1"/>
+                            <circle cx="15" cy="15" r="1"/>
+                        </svg>
+                        <span>Kuponlar</span>
+                    </a>
+                    <a asp-area="Admin" asp-controller="Order" asp-action="Index" 
+                    class="nav-item @(currentController == "Order" ? "is-active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="8" cy="21" r="1"/>
+                            <circle cx="19" cy="21" r="1"/>
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                        <span>Siparişler</span>
+                    </a>
+
+                    @if (User.IsInRole("Admin") || !User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="nav-heading">KULLANICILAR & YETKİ</div>
+                        <a asp-area="Admin" asp-controller="Role" asp-action="Index" 
+                        class="nav-item @(currentController == "Role" ? "is-active" : "")">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                            <span>Roller</span>
+                        </a>
+                        <a asp-area="Admin" asp-controller="User" asp-action="Index" 
+                        class="nav-item @(currentController == "User" ? "is-active" : "")">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            <span>Kullanıcılar</span>
+                        </a>
+                    }
+                }
+                <div class="nav-heading">SİTE & İŞLEMLER</div>
+                @if (User.IsInRole("Seller"))
+                {
+                    <a asp-area="" asp-controller="Seller" asp-action="Index" asp-route-url="@userId" class="nav-item">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                            <path d="M2 12h20"/>
+                        </svg>
+                        <span>Mağazayı Gör</span>
+                    </a>
+                }
+
+                <a asp-area="" asp-controller="Account" asp-action="LogOut" class="nav-item nav-item--logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" x2="9" y1="12" y2="12"/>
+                    </svg>
+                    <span>Çıkış Yap</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="btn-sidebar-toggle" id="sidebarToggle" aria-label="Menüyü Aç/Kapat">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" x2="20" y1="12" y2="12"/>
+                            <line x1="4" x2="20" y1="6" y2="6"/>
+                            <line x1="4" x2="20" y1="18" y2="18"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="topbar-title">@(ViewData["Title"])</h1>
+                    </div>
+                </div>
+
+                <div class="admin-user-badge">
+                    @if (User.IsInRole("Seller"))
+                    {
+                        <a asp-area="" asp-controller="Seller" asp-action="Index" asp-route-username="@userId" class="btn-store-link" title="Mağazayı Yeni Sekmede Gör">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                                <path d="M2 12h20"/>
+                            </svg>
+                            <span>Vitrin</span>
+                        </a>
+                    }
+
+                    <div class="user-profile-wrapper">
+                        <div class="user-profile-chip">
+                            <div class="user-avatar" title="@userRole Hesabı">@userInitial</div>
+                            <span class="user-name">@userName</span>
+                            <span class="user-role-tag @(User.IsInRole("Seller") ? "user-role-tag--seller" : "user-role-tag--admin")">@userRole</span>
+                            <svg class="chip-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+
+                        <div class="user-profile-dropdown">
+                            <div class="user-profile-dropdown__header">
+                                <div class="dropdown-avatar">@userInitial</div>
+                                <div class="dropdown-user-details">
+                                    <div class="dropdown-user-name">@userName</div>
+                                    @if (!string.IsNullOrEmpty(userEmail))
+                                    {
+                                        <div class="dropdown-user-email">@userEmail</div>
+                                    }
+                                    <span class="dropdown-user-role">@userRole Hesabı</span>
+                                </div>
+                            </div>
+                            <div class="user-profile-dropdown__divider"></div>
+                            <a asp-area="" asp-controller="Account" asp-action="ChangePassword" class="user-profile-dropdown__item">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                                <span>Şifre Değiştir</span>
+                            </a>
+                             @if (User.IsInRole("Seller"))
+                            {
+                                <a asp-area="" asp-controller="Seller" asp-action="Index" asp-route-url="@userId" class="user-profile-dropdown__item">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                                        <path d="M2 12h20"/>
+                                    </svg>
+                                    <span>Mağazayı Gör</span>
+                                </a>
+                            }
+                            
+                            <div class="user-profile-dropdown__divider"></div>
+                            <a asp-area="" asp-controller="Account" asp-action="LogOut" class="user-profile-dropdown__item user-profile-dropdown__item--danger">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" x2="9" y1="12" y2="12"/>
+                                </svg>
+                                <span>Çıkış Yap</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <div id="alertBox"></div>
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="admin-alert admin-alert-success">
+                        <div class="admin-alert__content">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                            <span>@TempData["SuccessMessage"]</span>
+                        </div>
+                        <button type="button" class="admin-alert-btn-close" onclick="this.parentElement.remove()" aria-label="Kapat">&times;</button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="admin-alert admin-alert-danger">
+                        <div class="admin-alert__content">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <span>@TempData["ErrorMessage"]</span>
+                        </div>
+                        <button type="button" class="admin-alert-btn-close" onclick="this.parentElement.remove()" aria-label="Kapat">&times;</button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="admin-footer">
+                <p>&copy; @DateTime.Now.Year - <strong>E-Ticaret Yönetim & Satıcı Paneli</strong>. Tüm hakları saklıdır.</p>
+            </footer>
+        </div>
+    </div>
+
+    <div id="deleteModalBackdrop" class="modal-backdrop" style="display:none;" onclick="if(event.target === this) closeDeleteModal()">
+        <div id="deleteBox">
+            <p>
+                <strong id="deleteModalItemName"></strong> <span id="deleteModalItemType">öğesini</span> silmek istediğinize emin misiniz?
+            </p>
+
+            <div class="delete-box-actions">
+                <button type="button" class="btn-admin btn-admin-outline" onclick="closeDeleteModal()">Vazgeç</button>
+
+                <form id="deleteForm" method="post" style="display:inline;"> 
+                    <input type="hidden" name="id" id="deleteModalItemId" />
+                    <button type="submit" class="btn-admin btn-admin-danger">Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        #formModalBody .admin-card {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        #formModalBody .admin-card__header {
+            display: none !important;
+        }
+        #formModalBody .admin-card__body {
+            padding: 0 !important;
+        }
+    </style>
+
+    <div id="formModalBackdrop" class="modal-backdrop" style="display:none;" onclick="if(event.target === this) closeFormModal()">
+        <div class="modal-box" onclick="event.stopPropagation()" style="width: 95%; max-width: 950px; max-height: 85vh; display: flex; flex-direction: column; background: #ffffff; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid var(--border, #e2e8f0); overflow: hidden; animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);">
+            <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border, #e2e8f0); background: #ffffff;">
+                <h3 id="formModalTitle" style="margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--text-title, #0f172a);"></h3>
+                <button type="button" onclick="closeFormModal()" style="background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 8px; font-size: 1.4rem; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;" onmouseover="this.style.background='#fee2e2'; this.style.color='#ef4444';" onmouseout="this.style.background='#f1f5f9'; this.style.color='#64748b';">&times;</button>
+            </div>
+            <div id="formModalBody" style="flex: 1; overflow-y: auto; padding: 1.75rem;">
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @Html.AntiForgeryToken()
+    <script>
+        let alertTimeout = null;
+
+        function showAlert(message, isSuccess, duration = 4500) {
+            if (alertTimeout) {
+                clearTimeout(alertTimeout);
+            }
+
+            const alertClass = isSuccess ? 'admin-alert-success' : 'admin-alert-danger';
+            const icon = isSuccess
+                ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                       <polyline points="22 4 12 14.01 9 11.01"/>
+                   </svg>`
+                : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                       <circle cx="12" cy="12" r="10"/>
+                       <line x1="12" y1="8" x2="12" y2="12"/>
+                       <line x1="12" y1="16" x2="12.01" y2="16"/>
+                   </svg>`;
+
+            const alertHtml = `
+                <div class="admin-alert ${alertClass}">
+                    <div class="admin-alert__content">
+                        ${icon}
+                        <span>${message}</span>
+                    </div>
+                    <button type="button" class="admin-alert-btn-close" onclick="this.parentElement.remove()" aria-label="Kapat">&times;</button>
+                </div>
+            `;
+
+            $("#alertBox").html(alertHtml);
+
+            if (duration > 0) {
+                alertTimeout = setTimeout(function () {
+                    $("#alertBox .admin-alert").fadeOut(400, function () {
+                        $(this).remove();
+                    });
+                }, duration);
+            }
+        }
+
+        let currentDeleteUrl = '';
+        function refreshTable() {
+            $.get(window.location.href, function (data) {
+                const $html = $("<div>").html(data);
+                const newCard = $html.find(".admin-card__body").html();
+                const newStats = $html.find(".stat-grid").html();
+                if (newCard) {
+                    $(".admin-card__body").html(newCard);
+                }
+                if (newStats) {
+                    $(".stat-grid").html(newStats);
+                }
+            });
+        }
+
+        function openDeleteModal(id, name, deleteUrl, rowSelector, itemType = 'öğesini') {
+            currentDeleteUrl = deleteUrl;
+            $('#deleteModalItemId').val(id);
+            $('#deleteModalItemName').text(name);
+            $('#deleteModalItemType').text(itemType);
+            $('#deleteModalBackdrop').css({display: "flex"});
+        }
+
+        function closeDeleteModal() {
+            $('#deleteModalBackdrop').css({display: "none"});
+            currentDeleteUrl = '';
+        }
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDeleteModal();
+            }
+        });
+
+        $(document).on("submit", "#deleteForm", function (e) {
+            e.preventDefault();
+
+            const id = $("#deleteModalItemId").val();
+
+            $.ajax({
+                url: currentDeleteUrl,
+                type: "POST",
+                data: {
+                    id: id,
+                },
+                dataType: "json",
+                success: function (response) {
+                    closeDeleteModal();
+
+                    if (response.success === true) {
+                        showAlert(response.message, true);
+
+                        refreshTable();
+                    } else {
+                        showAlert(response.message, false);
+                    }
+                },
+                error: function () {
+                    closeDeleteModal();
+                    showAlert("Silme işlemi sırasında beklenmeyen bir hata oluştu.", false);
+                },
+                complete:function(){
+                    console.log("Başarılı yada başarısız Tamamlandı.")
+                }
+            });
+        });
+
+        function openFormModal(url, title) {
+            document.getElementById('formModalTitle').innerText = title;
+            $("#formModalBody").html('<div style="text-align:center; padding: 2rem; color: #64748b;">Yükleniyor...</div>');
+            $('#formModalBackdrop').css({display:"flex"}) 
+            $.ajax({
+                url: url,
+                type: "GET",
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function (html) {
+                    $("#formModalBody").html(html);
+                },
+                error: function (xhr) {
+                    var errorMsg = "Form yüklenirken bir hata oluştu.";
+                    if (xhr.status === 403) {
+                        errorMsg = "Bu işlem için yetkiniz bulunmuyor (403).";
+                    } else if (xhr.status === 404) {
+                        errorMsg = "Kayıt veya sayfa bulunamadı (404).";
+                    }
+                    $("#formModalBody").html('<div style="text-align:center; padding: 2rem; color: #dc2626;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto 0.75rem auto; display: block;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><strong style="display:block; margin-bottom: 0.5rem;">' + errorMsg + '</strong><button type="button" class="btn-admin btn-admin-outline" onclick="closeFormModal()">Kapat</button></div>');
+                }
+            });
+        }
+        
+        function closeFormModal() {
+            $('#formModalBackdrop').css({display:"none"});
+            $("#formModalBody").empty();
+        }
+
+        $(document).on("submit", "#formModalBody form", function (e) {
+            e.preventDefault();
+
+            const formElement = this;
+            const actionUrl = formElement.action || $(this).attr("action");
+
+            $.ajax({
+                url: actionUrl,
+                type: "POST",
+                data: new FormData(formElement),
+                processData: false,
+                contentType: false,
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function (response) {
+                    if (response.success === true) 
+                    {
+                        closeFormModal();
+
+                        showAlert(response.message, true);
+                        
+                        refreshTable();
+                    } 
+                    else if (response.success === false) 
+                    {
+                        showAlert(response.message, false);
+                    }
+                    else 
+                    {
+                        $("#formModalBody").html(response);
+                    }
+                },
+                error: function () {
+                    showAlert("İşlem sırasında bir hata oluştu.", false);
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

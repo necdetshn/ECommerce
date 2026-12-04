@@ -1,0 +1,303 @@
+@inject DataContext _context
+@using System.Security.Claims
+@using System.Text.Json
+@model Product
+@{
+    bool isFavorited = false;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        {
+            isFavorited = _context.Favorites.Any(f => f.UserId == userId && f.ProductId == Model.Id);
+        }
+    }
+    else
+    {
+        var favoriteJson = Context.Session.GetString("Favorite");
+        if (!string.IsNullOrEmpty(favoriteJson))
+        {
+            var sessionFavorites = JsonSerializer.Deserialize<List<SessionFavorite>>(favoriteJson);
+            isFavorited = sessionFavorites?.Any(f => f.ProductId == Model.Id) == true;
+        }
+    }
+    var stock = Model.Stock;
+    var remaining = stock - (int)ViewBag.cartOrSessionQuantity;
+}
+<div class="container">
+    
+    <!-- Ekmek Kırıntısı (Breadcrumb) Navigasyonu -->
+    <nav class="breadcrumb-nav" aria-label="Gezinme Yolu">
+        <ol class="breadcrumb" style="list-style: none; margin: 10px">
+            <li class="breadcrumb__item">
+                <a asp-controller="Home" asp-action="Index" class="breadcrumb__link">Ana Sayfa</a>
+            </li>
+            <li class="breadcrumb__item">
+                <a asp-controller="Product" asp-action="Index" asp-route-category="@Model.Category?.Url"
+                   class="breadcrumb__link">
+                    @(Model.Category?.Name ?? "Kategori")
+                </a>
+            </li>
+            <li class="breadcrumb__item breadcrumb__item--active" aria-current="page">
+                @Model.Name
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Ürün Detay Ana Grid Alanı -->
+    <div class="product-detail-layout">
+        
+        <!-- Sol: Ürün Görseli -->
+        <section class="product-gallery" aria-label="Ürün Görseli">
+            <div class="product-gallery__main">
+                @if (Model.IsHome)
+                {
+                    <span class="badge-tag badge-tag--sale">%20 İndirim</span>
+                }
+                <img src="~/image/product/@(Model.Image ?? "placeholder.png")" alt="@Model.Name"
+                     class="product-gallery__image" id="mainProductImage"
+                     onerror="this.onerror=null; this.src='/image/placeholder.png';" />
+            </div>
+        </section>
+
+        <!-- Sağ: Ürün Bilgileri ve Satın Alma Alanı -->
+        <section class="product-info" aria-label="Ürün Bilgileri">
+            
+            <header class="product-info__header">
+                <div class="product-info__top">
+                    <span class="product-info__category">@(Model.Category?.Name ?? "Genel")</span>
+                    <span class="product-info__sku">Ürün Kodu: #@Model.Id.ToString("D5")</span>
+                </div>
+                <h1 class="product-info__title">@Model.Name</h1>
+                
+                <div class="product-info__meta">
+                    @if (Model.User != null)
+                    {
+                        <a asp-controller="Seller" asp-action="Index" asp-route-url="@Model.SellerId">
+                            <div class="product-info__seller">
+                                <span class="seller-label">Satıcı:</span>
+                                <strong class="seller-name">@Model.User.Name</strong>
+                            </div>
+                        </a>
+                        
+                    }
+                    <br>
+                    <span class="rating-box__stars">★★★★★</span>
+                    <span class="rating-box__count">(4.9 - 128 Değerlendirme)</span>
+                    
+                </div>
+            </header>
+
+            <!-- Fiyat Alanı -->
+            <div class="product-price-box">
+                <div class="product-price-box__values">
+                    <span class="product-price-box__old">@((Model.Price * 1.2).ToString("N2")) TL</span>
+                    <strong class="product-price-box__current">@Model.Price.ToString("N2") TL</strong>
+                </div>
+
+                <!-- Alt Alta Rozetler -->
+                <div class="product-price-box__badges">
+                    <span class="price-badge price-badge--discount">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z">
+                            </path>
+                            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        <span>%20 Sepette İndirim</span>
+                    </span>
+
+                    @if (Model.Stock > 0 && Model.Stock < 10)
+                    {
+                        <span class="price-badge price-badge--stock">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                            </svg>
+                            <span>Son @Model.Stock ürün kaldı!</span>
+                        </span>
+                    }
+                    else if (Model.Stock <= 0)
+                    {
+                        <span class="price-badge price-badge--out">
+                            <span>Tükendi</span>
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <!-- Kısa Açıklama / Öne Çıkan Özellik (Exception) -->
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div class="product-info__description">
+                    <p>@Model.Description</p>
+                </div>
+            }
+
+            <!-- Satın Alma ve Miktar Kontrolleri -->
+            <form class="product-purchase-form" id="purchaseForm" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+
+                <div class="purchase-controls">
+                    <!-- Miktar Seçici -->
+                    <div style="display: inline-flex; align-items: center; height: 52px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #ffffff; flex-shrink: 0;">
+                        <button type="button" id="btnDetailMinus"
+                                style="width: 40px; height: 100%; border: none; background: #f8fafc; color: #475569; font-size: 1.25rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease;">
+                            -
+                        </button>
+                        
+                        <input type="text" id="detailQuantity" name="quantity" value="1" inputmode="numeric"
+                               style="width: 48px; height: 100%; border: none; outline: none; background: transparent; text-align: center; font-size: 1.05rem; font-weight: 700; color: #1e293b;">
+
+                        <button type="button" id="btnDetailPlus"
+                                style="width: 40px; height: 100%; border: none; background: #f8fafc; color: #475569; font-size: 1.25rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease; @(remaining <= 1 ? "opacity: 0.35; cursor: not-allowed;" : "")">
+                            +
+                        </button>
+                    </div>
+
+                    <!-- Sepete Ekle Butonu -->
+                    <button type="button" class="btn btn--primary btn--lg btn-add-detail-cart" data-id="@Model.Id"
+                            id="btnAddToCartDetail" @(remaining <= 0 ? "disabled" : "")>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <span style="margin-left: 10px">@(remaining > 0 ? "Sepete Ekle" : "Stokta Yok")</span>
+                    </button>
+
+                    <!-- Favori Butonu -->
+                    <button type="button"
+                            class="btn-wishlist @(isFavorited ? "is-favorited" : "")"
+                            id="btnToggleWishlistDetail"
+                            aria-label="Favorilere Ekle"
+                            data-id="@Model.Id">
+
+                        <svg width="25" height="25"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Güvence ve Kargo Rozetleri -->
+            <div class="product-perks">
+                <div class="perk-item">
+                    <span class="perk-item__icon">🚚</span>
+                    <div class="perk-item__text">
+                        <strong>Hızlı & Ücretsiz Kargo</strong>
+                        <small>Yarın kapında teslimat seçeneği</small>
+                    </div>
+                </div>
+                <div class="perk-item">
+                    <span class="perk-item__icon">🛡️</span>
+                    <div class="perk-item__text">
+                        <strong>2 Yıl Resmi Garanti</strong>
+                        <small>%100 Orijinal ürün garantisi</small>
+                    </div>
+                </div>
+                <div class="perk-item">
+                    <span class="perk-item__icon">🔄</span>
+                    <div class="perk-item__text">
+                        <strong>14 Gün İade Hakkı</strong>
+                        <small>Kolay ve ücretsiz iade imkanı</small>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- Alt Sekmeler: Ürün Özellikleri ve Detayları -->
+    <section class="product-tabs" id="productTabs">
+        <div class="product-tabs__header">
+            <button type="button" class="tab-btn is-active" data-tab="tabDescription">Ürün Açıklaması</button>
+            <button type="button" class="tab-btn" data-tab="tabSpecs">Teknik Özellikler</button>
+            <button type="button" class="tab-btn" data-tab="tabShipping">Teslimat & İade</button>
+        </div>
+
+        <div class="product-tabs__content">
+            <div class="tab-pane is-active" id="tabDescription">
+                <h3>@Model.Name Hakkında</h3>
+                <p>@(string.IsNullOrEmpty(Model.Description) ? "Bu ürün için henüz detaylı açıklama girilmemiştir." : Model.Description)</p>
+                </div>
+
+                <div class="tab-pane is-hidden" id="tabSpecs">
+                    <table class="specs-table">
+                        <tbody>
+                            <tr>
+                                <th>Kategori</th>
+                                <td>@(Model.Category?.Name ?? "Standart")</td>
+                            </tr>
+                            <tr>
+                                <th>Stok Durumu</th>
+                                <td>@(Model.Stock > 0 ? $"Stokta Var ({Model.Stock} adet)" : "Tükendi")</td>
+                            </tr>
+                            <tr>
+                                <th>Garanti Süresi</th>
+                                <td>24 Ay</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-pane is-hidden" id="tabShipping">
+                    <p>Saat 16:00'a kadar verilen siparişler aynı gün kargoya teslim edilir. İade işlemlerinizi 14 gün
+                        içinde faturanızla birlikte ücretsiz olarak gerçekleştirebilirsiniz.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+@section Scripts {
+    <script>
+        $(document).on("click", "#btnDetailMinus", function () {
+            const input = $("#detailQuantity");
+            let val = parseInt(input.val()) || 1;
+            if (val > 1) {
+                val--;
+                input.val(val);
+                $("#btnDetailPlus").css({ opacity: "", cursor: "pointer" });
+            }
+        });
+
+        $(document).on("click", "#btnDetailPlus", function () {
+            const input = $("#detailQuantity");
+            let val = parseInt(input.val()) || 1;
+
+            const maxStock = @remaining;
+            if (val <= maxStock) {
+                if (val >= maxStock) {
+                    $("#btnDetailPlus").css({ opacity: "0.35"});
+                    errorAlert("Yeterli Stok Bulunmuyor.")
+                    return
+                }
+                val++;
+                input.val(val);
+
+            }
+        });
+
+        $(document).on("input", "#detailQuantity", function () {
+            let val = parseInt($(this).val()) || 1;
+            const maxStock = @remaining;
+
+            if (val < 1) val = 1;
+
+            if (maxStock > 0 && val > maxStock) val = maxStock;
+
+            $(this).val(val);
+            if (val >= maxStock) {
+                $("#btnDetailPlus").css({ opacity: "0.35"});
+                errorAlert("Yeterli Stok Bulunmuyor.")
+            } else {
+                $("#btnDetailPlus").css({ opacity: ""});
+            }
+        });
+    </script>
+}
