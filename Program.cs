@@ -58,7 +58,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseRouting();
 
 // Önce Authentication (Kimlik Doğrulama), sonra Authorization (Yetkilendirme)
