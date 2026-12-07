@@ -82,30 +82,38 @@
                         </div>
 
                         <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                            
                             <div>
                                 <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem;">Kart Numarası</label>
                                 <input type="text" name="CardNumber" maxlength="16" placeholder="0000 0000 0000 0000" required
-                                       style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-family: monospace; outline: none; box-sizing: border-box;" />
+                                    style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-family: monospace; outline: none; box-sizing: border-box;" />
                             </div>
 
                             <div>
                                 <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem;">Kart Üzerindeki İsim</label>
                                 <input type="text" name="CardHolder" placeholder="AD SOYAD" required 
-                                       style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; text-transform: uppercase; outline: none; box-sizing: border-box;" />
+                                    style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; text-transform: uppercase; outline: none; box-sizing: border-box;" />
                             </div>
 
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
                                 <div>
                                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem;">Son Kullanma (AA/YY)</label>
                                     <input type="text" name="CardExpire" maxlength="5" placeholder="MM/YY" required
-                                           style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; text-align: center; font-family: monospace; outline: none; box-sizing: border-box;" />
+                                        style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; text-align: center; font-family: monospace; outline: none; box-sizing: border-box;" />
                                 </div>
                                 <div>
                                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem;">CVV / CVC</label>
                                     <input type="text" name="CardCvv" maxlength="4" placeholder="***" required
-                                           style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; text-align: center; font-family: monospace; outline: none; box-sizing: border-box;" />
+                                        style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; text-align: center; font-family: monospace; outline: none; box-sizing: border-box;" />
                                 </div>
                             </div>
+
+                            <label for="use3DSecure" style="display: inline-flex; align-items: center; align-self: flex-end; gap: 0.5rem; color: #475569; font-size: 0.9rem; cursor: pointer;">
+                                <input type="checkbox" id="use3DSecure" name="Use3DSecure" value="true"
+                                    style="width: 1rem; height: 1rem; margin: 0; accent-color: #2563eb;" />
+                                3D Secure ile öde
+                            </label>
+
                         </div>
                     </div>
 
@@ -273,6 +281,18 @@
 </div>
 
 <script>
+    const isFullyCovered = @(finalPayable <= 0 ? "true" : "false");
+    const cardFields = document.querySelectorAll('#paymentPanelCard input:not([type="checkbox"])');
+    const threeDSecure = document.getElementById('use3DSecure');
+
+    function updateCardValidation(isCard) {
+        const needsCard = isCard && !isFullyCovered;
+        cardFields.forEach(input => { input.required = needsCard; });
+        threeDSecure.disabled = !needsCard;
+    }
+
+    updateCardValidation(@(selectedPaymentId == 1 ? "true" : "false"));
+
     document.querySelectorAll('.payment-method-card').forEach(card => {
         card.addEventListener('click', function () {
             document.querySelectorAll('.payment-method-card').forEach(c => {
@@ -292,19 +312,10 @@
                 if (cardPanel) cardPanel.style.display = isCard ? 'block' : 'none';
                 if (cashPanel) cashPanel.style.display = isCard ? 'none' : 'block';
 
-                document.querySelectorAll('#paymentPanelCard input').forEach(input => {
-                    input.required = isCard && (@(finalPayable <= 0 ? "false" : "true"));
-                });
+                updateCardValidation(isCard);
             }
         });
     });
-
-    const isFullyCovered = @(finalPayable <= 0 ? "true" : "false");
-    if (isFullyCovered) {
-        document.querySelectorAll('#paymentPanelCard input').forEach(input => {
-            input.required = false;
-        });
-    }
 
     $("#checkoutForm").on("submit", function (e) {
         e.preventDefault(); 

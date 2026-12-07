@@ -3,7 +3,6 @@ using System.Text.Json;
 using dotnet_Eticaret.Areas.Admin.Models;
 using dotnet_Eticaret.Areas.Admin.Models.Coupon;
 using dotnet_Eticaret.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -696,7 +695,7 @@ public class CartController : BaseController
     }
 
     [HttpPost]
-    public IActionResult Checkout(int paymentMethodId, string? walletUsed, string? couponIds)
+    public IActionResult Checkout(int paymentMethodId, string? walletUsed, string? couponIds, CheckoutCardInformation card, bool Use3DSecure = false)
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -780,12 +779,37 @@ public class CartController : BaseController
         if (usedWalletAmount > 0 && user != null)
         {
             usedWalletAmount = Math.Min(usedWalletAmount, Math.Min(user.Wallet, remainingToPay));
-            user.Wallet = user.Wallet - usedWalletAmount;
+            remainingToPay -=  usedWalletAmount;
         }
         else
         {
             usedWalletAmount = 0;
         }
+        
+        #region "Iyzico API"
+        if (paymentMethodId == 1 && remainingToPay > 0m)
+        {
+            if (Use3DSecure)
+            {
+                
+            }
+            else
+            {
+                
+            }
+
+            
+            
+            return Json(new
+            {
+                success = false,
+                message = "Kartla ödeme henüz bağlanmadı."
+            });
+        }
+        
+        
+        // user.Wallet -= usedWalletAmount;
+        #endregion
 
         var order = new Order
         {

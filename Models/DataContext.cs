@@ -31,6 +31,7 @@ public class DataContext : DbContext
     public DbSet<CouponRule> CouponRules { get; set; }
     public DbSet<CouponType> CouponTypes { get; set; }
     public DbSet<CouponUsage> CouponUsages { get; set; }
+    public DbSet<CheckoutCardInformation> CheckoutCardInformation { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,6 +45,7 @@ public class DataContext : DbContext
         modelBuilder.Entity<OrderItem>().HasKey(op => new { op.OrderId, op.ProductId });
         modelBuilder.Entity<OrderStatuHistory>().HasKey(oo => new { oo.OrderId, oo.OrderStatuId });
         modelBuilder.Entity<CouponRule>().HasKey(ct => new { ct.CouponId, ct.CouponTypeId, ct.TargetId });
+        modelBuilder.Entity<CheckoutCardInformation>().HasKey(cci => cci.OrderId);
 
         // Current Filter
         modelBuilder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
@@ -88,6 +90,11 @@ public class DataContext : DbContext
             .HasOne(p => p.User)
             .WithMany()
             .HasForeignKey(p => p.SellerId)
+            .IsRequired(false);
+        modelBuilder.Entity<CheckoutCardInformation>()
+            .HasOne(p => p.Order)
+            .WithMany()
+            .HasForeignKey(p => p.OrderId)
             .IsRequired(false);
 
         modelBuilder.Entity<CouponUsage>(cu =>

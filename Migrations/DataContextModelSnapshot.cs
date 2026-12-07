@@ -1413,6 +1413,34 @@ namespace dotnet_Eticaret.Migrations
                         });
                 });
 
+            modelBuilder.Entity("dotnet_Eticaret.Models.CheckoutCardInformation", b =>
+                {
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cvv")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Expire")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Holder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsSuccessful")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Use3DSecure")
+                        .HasColumnType("bit");
+
+                    b.HasKey("OrderId");
+
+                    b.ToTable("CheckoutCardInformation");
+                });
+
             modelBuilder.Entity("dotnet_Eticaret.Models.Favorite", b =>
                 {
                     b.Property<int>("UserId")
@@ -2281,6 +2309,15 @@ namespace dotnet_Eticaret.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("dotnet_Eticaret.Models.CheckoutCardInformation", b =>
+                {
+                    b.HasOne("dotnet_Eticaret.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("dotnet_Eticaret.Models.Favorite", b =>
