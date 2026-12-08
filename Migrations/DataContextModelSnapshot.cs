@@ -1724,6 +1724,21 @@ namespace dotnet_Eticaret.Migrations
                         {
                             Id = 2,
                             Name = "Kapıda Ödeme"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Bakiye Kullanımı"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Kupon Kullanımı"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Bakiye ve kupon Kullanımı"
                         });
                 });
 

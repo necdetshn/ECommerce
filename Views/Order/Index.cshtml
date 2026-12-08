@@ -108,6 +108,10 @@
                                 <span class="order-meta-label">Sipariş Özeti</span>
                                 <span class="order-meta-value" style="color: #475569;">@orderItems.Count Çeşit (@totalQuantity Adet)</span>
                             </div>
+                            <div class="order-meta-item" style="text-align:center">
+                                <span class="order-meta-label">Ödeme Tipi</span>
+                                <span class="order-meta-value" style="color: #475569;">@order.PaymentMethod.Name</span>
+                            </div>
                         </div>
 
                         <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">

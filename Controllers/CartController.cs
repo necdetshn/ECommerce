@@ -725,7 +725,7 @@ public class CartController : BaseController
 
         if (paymentMethodId <= 0)
         {
-            paymentMethodId = 1;
+            paymentMethodId = 3;
         }
 
         var subTotal = (decimal)cartItems.Sum(c => (c.Product?.Price ?? 0) * c.Quantity);

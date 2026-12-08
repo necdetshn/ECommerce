@@ -17,6 +17,7 @@ public class OrderController : BaseController
         {
             var orders = _context.Orders
                 .Include(s => s.OrderStatu)
+                .Include(s => s.PaymentMethod)
                 .Where(o => o.UserId == userId)
                 .OrderByDescending(a => a.CreatedAt)
                 .ToList();

@@ -581,7 +581,7 @@
 
         function getRemainingAfterCoupon() {
             const baseTotal = getBaseTotal();
-            const couponDiscount = getCouponDiscount();
+            var couponDiscount = getCouponDiscount();
             return Math.max(0, baseTotal - couponDiscount);
         }
 
@@ -632,7 +632,7 @@
             updateWalletUI();
 
             const finalTotal = Math.max(0, remainingAfterCoupon - appliedWallet);
-            const grandTotalEl = document.getElementById("cartGrandTotal");
+            var grandTotalEl = document.getElementById("cartGrandTotal");
             if (grandTotalEl) {
                 const formatted = formatPriceValue(finalTotal);
                 if (typeof animateValue === "function") {
@@ -801,6 +801,15 @@
                 const couponIds = getAppliedCouponIds();
 
                 if (finalTotal === 0) {
+                    const couponDiscount = Math.min(getCouponDiscount(), getBaseTotal());
+                    const walletForCheckout = Math.min(appliedWallet, remaining);
+                    let method = 1;
+                    if (couponDiscount > 0) {
+                        method = walletForCheckout > 0 ? 5 : 4;
+                    } else if (walletForCheckout > 0) {
+                        method = 3;
+                    }
+
                     e.preventDefault();
                     btnCheckout.textContent = "Sipariş Oluşturuluyor...";
                     btnCheckout.style.pointerEvents = "none";
@@ -809,8 +818,8 @@
                         url: "/Cart/Checkout",
                         type: "POST",
                         data: {
-                            paymentMethodId: 1,
-                            walletUsed: appliedWallet,
+                            paymentMethodId: method,
+                            walletUsed: walletForCheckout,
                             couponIds: couponIds
                         },
                         dataType: "json",

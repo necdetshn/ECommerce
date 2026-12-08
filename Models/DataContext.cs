@@ -1004,6 +1004,21 @@ public class DataContext : DbContext
             {
                 Id = 2,
                 Name = "Kapıda Ödeme",
+            },
+            new PaymentMethod
+            {
+                Id = 3,
+                Name = "Bakiye Kullanımı",
+            },
+            new PaymentMethod
+            {
+                Id = 4,
+                Name = "Kupon Kullanımı",
+            },
+            new PaymentMethod
+            {
+                Id = 5,
+                Name = "Bakiye ve kupon Kullanımı",
             }
         );
 

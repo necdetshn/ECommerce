@@ -2370,12 +2370,13 @@ button, input {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    color:black
 }
 .order-meta-label {
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: #64748b;
+    color: #000000;
     letter-spacing: 0.5px;
 }
 .order-meta-value {
