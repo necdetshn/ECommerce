@@ -853,22 +853,25 @@ public class CartController : BaseController
             OrderStatuId = 1,
             IyzicoPaymentId = iyzicoPaymentId,
         };
+        
+        if(paymentMethodId == 1)
+        {
+            var cardInformation = new CheckoutCardInformation
+            {
+                CardNumber = card.CardNumber,
+                CardHolder = card.CardHolder,
+                CardExpire = card.CardExpire,
+                CardCvv = card.CardCvv,
+                Use3DSecure = card.Use3DSecure,
+                OrderId = order.Id,
+                IsSuccessful = isSuccessful,
+                AmountWithdrawn = remainingToPay
+            };
+            _context.CheckoutCardInformation.Add(cardInformation);
+        }
 
         _context.Orders.Add(order);
         _context.SaveChanges();
-        
-            var cardInformation = new CheckoutCardInformation
-                {
-                    CardNumber = card.CardNumber,
-                    CardHolder = card.CardHolder,
-                    CardExpire = card.CardExpire,
-                    CardCvv = card.CardCvv,
-                    Use3DSecure = card.Use3DSecure,
-                    OrderId = order.Id,
-                    IsSuccessful = isSuccessful,
-                    AmountWithdrawn = remainingToPay
-                };
-        _context.CheckoutCardInformation.Add(cardInformation);
 
         var orderStatuHistory = new OrderStatuHistory
         {
