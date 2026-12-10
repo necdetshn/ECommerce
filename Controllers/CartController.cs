@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using System.Security.Claims;
 using System.Text.Json;
 using dotnet_Eticaret.Areas.Admin.Models;
 using dotnet_Eticaret.Areas.Admin.Models.Coupon;
+using dotnet_Eticaret.Migrations;
 using dotnet_Eticaret.Models;
-using Microsoft.AspNetCore.Authorization;
+using dotnet_Eticaret.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +13,12 @@ namespace dotnet_Eticaret.Controllers;
 
 public class CartController : BaseController
 {
-    public CartController(DataContext context) : base(context) { }
+    private readonly IyzicoPaymentService _iyzicoPaymentService;
+
+    public CartController(DataContext context, IyzicoPaymentService iyzicoPaymentService) : base(context)
+    {
+        _iyzicoPaymentService = iyzicoPaymentService;
+    }
 
     [HttpGet]
     public List<Coupon> GetMyCoupons()
@@ -696,7 +703,11 @@ public class CartController : BaseController
     }
 
     [HttpPost]
-    public IActionResult Checkout(int paymentMethodId, string? walletUsed, string? couponIds)
+    public async Task<IActionResult> Checkout(
+        int paymentMethodId,
+        string? walletUsed,
+        string? couponIds,
+        [FromForm, Bind("CardNumber,CardHolder,CardExpire,CardCvv,Use3DSecure")] CheckoutCardInformation card)
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -780,22 +791,84 @@ public class CartController : BaseController
         if (usedWalletAmount > 0 && user != null)
         {
             usedWalletAmount = Math.Min(usedWalletAmount, Math.Min(user.Wallet, remainingToPay));
-            user.Wallet = user.Wallet - usedWalletAmount;
+            remainingToPay -=  usedWalletAmount;
         }
         else
         {
             usedWalletAmount = 0;
         }
+        
+        #region "Iyzico API"
+        int? iyzicoPaymentId = null;
+        bool isSuccessful = false;
+        if (paymentMethodId == 1 && remainingToPay > 0m)
+        {
+            if (!ModelState.IsValid)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Kart bilgilerinizi kontrol ediniz."
+                });
+            }
+
+            if (card.Use3DSecure)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "3D Secure ödeme henüz bağlanmadı."
+                });
+            }
+            else
+            {
+                var paymentJson = await _iyzicoPaymentService.CreatePaymentAsync(card, remainingToPay);
+                using var payment = JsonDocument.Parse(paymentJson);
+
+                if (payment.RootElement.GetProperty("status").GetString() != "success")
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "Ödeme başarısız." 
+                    });
+                }
+
+                isSuccessful = true;
+
+                if (payment.RootElement.TryGetProperty("paymentId", out var paymentId) && paymentId.ValueKind == JsonValueKind.String)
+                {
+                    iyzicoPaymentId = int.Parse(paymentId.GetString()!);
+                }
+            }
+        }
+        
+        #endregion
+
+        user!.Wallet -= usedWalletAmount;
 
         var order = new Order
         {
             UserId = userId,
             PaymentMethodId = paymentMethodId,
             OrderStatuId = 1,
+            IyzicoPaymentId = iyzicoPaymentId,
         };
 
         _context.Orders.Add(order);
         _context.SaveChanges();
+        
+            var cardInformation = new CheckoutCardInformation
+                {
+                    CardNumber = card.CardNumber,
+                    CardHolder = card.CardHolder,
+                    CardExpire = card.CardExpire,
+                    CardCvv = card.CardCvv,
+                    Use3DSecure = card.Use3DSecure,
+                    OrderId = order.Id,
+                    IsSuccessful = isSuccessful,
+                    AmountWithdrawn = remainingToPay
+                };
+        _context.CheckoutCardInformation.Add(cardInformation);
 
         var orderStatuHistory = new OrderStatuHistory
         {
@@ -829,7 +902,7 @@ public class CartController : BaseController
                 UserId = userId,
                 OrderId = order.Id,
                 Amount = -usedWalletAmount,
-                Description = "Sipariş bakiye kullanımı.",
+                Description = $"{order.Id} Numaralı Sipariş bakiye kullanımı.",
             };
             _context.WalletTransactions.Add(walletTransaction);
         }

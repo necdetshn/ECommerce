@@ -814,6 +814,9 @@
                     btnCheckout.textContent = "Sipariş Oluşturuluyor...";
                     btnCheckout.style.pointerEvents = "none";
 
+                    var total = $("#cartGrandTotal").text()
+                    
+
                     $.ajax({
                         url: "/Cart/Checkout",
                         type: "POST",

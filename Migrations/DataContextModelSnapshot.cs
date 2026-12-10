@@ -1413,6 +1413,41 @@ namespace dotnet_Eticaret.Migrations
                         });
                 });
 
+            modelBuilder.Entity("dotnet_Eticaret.Models.CheckoutCardInformation", b =>
+                {
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("AmountWithdrawn")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CardCvv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CardExpire")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CardHolder")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CardNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsSuccessful")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Use3DSecure")
+                        .HasColumnType("bit");
+
+                    b.HasKey("OrderId");
+
+                    b.ToTable("CheckoutCardInformation");
+                });
+
             modelBuilder.Entity("dotnet_Eticaret.Models.Favorite", b =>
                 {
                     b.Property<int>("UserId")
@@ -1487,6 +1522,9 @@ namespace dotnet_Eticaret.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("IyzicoPaymentId")
+                        .HasColumnType("int");
 
                     b.Property<int>("OrderStatuId")
                         .HasColumnType("int");
@@ -2296,6 +2334,15 @@ namespace dotnet_Eticaret.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("dotnet_Eticaret.Models.CheckoutCardInformation", b =>
+                {
+                    b.HasOne("dotnet_Eticaret.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("dotnet_Eticaret.Models.Favorite", b =>

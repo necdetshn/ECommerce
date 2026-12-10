@@ -36,6 +36,13 @@ builder.Services.AddDbContext<DataContext>(options =>
 // Email Servis
 builder.Services.AddScoped<EmailService>();
 
+builder.Services.AddHttpClient<IyzicoPaymentService>(client =>
+{
+    var baseUrl = builder.Configuration["Iyzico:BaseUrl"] ?? throw new InvalidOperationException("Iyzico:BaseUrl ayarı eksik.");
+
+    client.BaseAddress = new Uri(baseUrl);
+});
+
 // Cookie Kimlik Doğrulama Servisi
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
@@ -67,8 +74,6 @@ app.UseAuthentication();
 // app.UseAuthorization();
 // app.UseMiddleware<dotnet_Eticaret.Middlewares.RoleAuthorizationMiddleware>();
 app.UseRoleAuthorization();
-
-
 
 app.UseSession();
 
