@@ -1418,20 +1418,20 @@ namespace dotnet_Eticaret.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Cvv")
+                    b.Property<string>("CardCvv")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Expire")
+                    b.Property<string>("CardExpire")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Holder")
+                    b.Property<string>("CardHolder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CardNumber")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IsSuccessful")
                         .HasColumnType("bit");
-
-                    b.Property<string>("Number")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("Use3DSecure")
                         .HasColumnType("bit");

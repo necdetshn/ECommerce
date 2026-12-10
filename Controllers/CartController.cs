@@ -3,6 +3,7 @@ using System.Text.Json;
 using dotnet_Eticaret.Areas.Admin.Models;
 using dotnet_Eticaret.Areas.Admin.Models.Coupon;
 using dotnet_Eticaret.Models;
+using dotnet_Eticaret.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,12 @@ namespace dotnet_Eticaret.Controllers;
 
 public class CartController : BaseController
 {
-    public CartController(DataContext context) : base(context) { }
+    private readonly IyzicoPaymentService _iyzicoPaymentService;
+
+    public CartController(DataContext context, IyzicoPaymentService iyzicoPaymentService) : base(context)
+    {
+        _iyzicoPaymentService = iyzicoPaymentService;
+    }
 
     [HttpGet]
     public List<Coupon> GetMyCoupons()
@@ -695,7 +701,11 @@ public class CartController : BaseController
     }
 
     [HttpPost]
-    public IActionResult Checkout(int paymentMethodId, string? walletUsed, string? couponIds, CheckoutCardInformation card, bool Use3DSecure = false)
+    public async Task<IActionResult> Checkout(
+        int paymentMethodId,
+        string? walletUsed,
+        string? couponIds,
+        [FromForm, Bind("CardNumber,CardHolder,CardExpire,CardCvv,Use3DSecure")] CheckoutCardInformation card)
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -789,27 +799,42 @@ public class CartController : BaseController
         #region "Iyzico API"
         if (paymentMethodId == 1 && remainingToPay > 0m)
         {
-            if (Use3DSecure)
+            if (!ModelState.IsValid)
             {
-                
+                return Json(new
+                {
+                    success = false,
+                    message = "Kart bilgilerinizi kontrol ediniz."
+                });
+            }
+
+            if (card.Use3DSecure)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "3D Secure ödeme henüz bağlanmadı."
+                });
             }
             else
             {
-                
-            }
+                var paymentJson = await _iyzicoPaymentService.CreatePaymentAsync(card, remainingToPay);
+                using var payment = JsonDocument.Parse(paymentJson);
 
-            
-            
-            return Json(new
-            {
-                success = false,
-                message = "Kartla ödeme henüz bağlanmadı."
-            });
+                if (payment.RootElement.GetProperty("status").GetString() != "success")
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "Ödeme başarısız." 
+                    });
+                }
+ 
+            }
         }
         
-        
-        // user.Wallet -= usedWalletAmount;
         #endregion
+
+        user!.Wallet -= usedWalletAmount;
 
         var order = new Order
         {
