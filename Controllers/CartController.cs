@@ -1,7 +1,9 @@
+using System.ComponentModel;
 using System.Security.Claims;
 using System.Text.Json;
 using dotnet_Eticaret.Areas.Admin.Models;
 using dotnet_Eticaret.Areas.Admin.Models.Coupon;
+using dotnet_Eticaret.Migrations;
 using dotnet_Eticaret.Models;
 using dotnet_Eticaret.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -732,11 +734,6 @@ public class CartController : BaseController
             });
         }
 
-        if (paymentMethodId <= 0)
-        {
-            paymentMethodId = 1;
-        }
-
         var subTotal = (decimal)cartItems.Sum(c => (c.Product?.Price ?? 0) * c.Quantity);
         var shippingCost = (subTotal >= 500 || subTotal == 0) ? 0m : 49.90m;
         var grandTotal = subTotal + shippingCost;
@@ -797,6 +794,8 @@ public class CartController : BaseController
         }
         
         #region "Iyzico API"
+        int? iyzicoPaymentId = null;
+        bool isSuccessful = false;
         if (paymentMethodId == 1 && remainingToPay > 0m)
         {
             if (!ModelState.IsValid)
@@ -828,7 +827,13 @@ public class CartController : BaseController
                         message = "Ödeme başarısız." 
                     });
                 }
- 
+
+                isSuccessful = true;
+
+                if (payment.RootElement.TryGetProperty("paymentId", out var paymentId) && paymentId.ValueKind == JsonValueKind.String)
+                {
+                    iyzicoPaymentId = int.Parse(paymentId.GetString()!);
+                }
             }
         }
         
@@ -841,10 +846,24 @@ public class CartController : BaseController
             UserId = userId,
             PaymentMethodId = paymentMethodId,
             OrderStatuId = 1,
+            IyzicoPaymentId = iyzicoPaymentId,
         };
 
         _context.Orders.Add(order);
         _context.SaveChanges();
+        
+            var cardInformation = new CheckoutCardInformation
+                {
+                    CardNumber = card.CardNumber,
+                    CardHolder = card.CardHolder,
+                    CardExpire = card.CardExpire,
+                    CardCvv = card.CardCvv,
+                    Use3DSecure = card.Use3DSecure,
+                    OrderId = order.Id,
+                    IsSuccessful = isSuccessful,
+                    AmountWithdrawn = remainingToPay
+                };
+        _context.CheckoutCardInformation.Add(cardInformation);
 
         var orderStatuHistory = new OrderStatuHistory
         {
@@ -878,7 +897,7 @@ public class CartController : BaseController
                 UserId = userId,
                 OrderId = order.Id,
                 Amount = -usedWalletAmount,
-                Description = "Sipariş bakiye kullanımı.",
+                Description = $"{order.Id} Numaralı Sipariş bakiye kullanımı.",
             };
             _context.WalletTransactions.Add(walletTransaction);
         }

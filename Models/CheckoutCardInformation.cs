@@ -25,6 +25,6 @@ public class CheckoutCardInformation
 
     [ValidateNever]
     public Order Order { get; set; } = null!;
-
-    public bool? IsSuccessful { get; set; }
+    public decimal AmountWithdrawn { get; set; }
+    public bool IsSuccessful { get; set; }
 }

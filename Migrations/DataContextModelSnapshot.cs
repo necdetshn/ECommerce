@@ -1418,19 +1418,26 @@ namespace dotnet_Eticaret.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("AmountWithdrawn")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CardCvv")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CardExpire")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CardHolder")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CardNumber")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool?>("IsSuccessful")
+                    b.Property<bool>("IsSuccessful")
                         .HasColumnType("bit");
 
                     b.Property<bool>("Use3DSecure")
@@ -1515,6 +1522,9 @@ namespace dotnet_Eticaret.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("IyzicoPaymentId")
+                        .HasColumnType("int");
 
                     b.Property<int>("OrderStatuId")
                         .HasColumnType("int");

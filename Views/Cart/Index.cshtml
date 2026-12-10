@@ -805,11 +805,14 @@
                     btnCheckout.textContent = "Sipariş Oluşturuluyor...";
                     btnCheckout.style.pointerEvents = "none";
 
+                    var total = $("#cartGrandTotal").text()
+                    
+
                     $.ajax({
                         url: "/Cart/Checkout",
                         type: "POST",
                         data: {
-                            paymentMethodId: 1,
+                            paymentMethodId: 5,
                             walletUsed: appliedWallet,
                             couponIds: couponIds
                         },

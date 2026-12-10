@@ -9,7 +9,6 @@ public class IyzicoPaymentService
 {
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
-
     public IyzicoPaymentService(HttpClient httpClient, IConfiguration configuration)
     {
         _httpClient = httpClient;
@@ -93,6 +92,16 @@ public class IyzicoPaymentService
 
         return JsonSerializer.Serialize(request);
     }
+    private static string RefundJson(int? paymentId, decimal totalPrice)
+    {
+        var request = new
+        {
+            paymentId = $"{paymentId}",
+            price = totalPrice
+        };
+
+        return JsonSerializer.Serialize(request);
+    }
 
     public async Task<string> CreatePaymentAsync(CheckoutCardInformation card, decimal totalPrice)
     {
@@ -109,6 +118,22 @@ public class IyzicoPaymentService
 
         using var response = await _httpClient.SendAsync(request);
         return await response.Content.ReadAsStringAsync();
-        
     }
+
+    public async Task<string> RefundPaymentAsync(CheckoutCardInformation card, decimal totalPrice, int? paymentId)
+    {
+        const string path = "/v2/payment/refund";
+
+        var json = RefundJson(paymentId, totalPrice);
+
+        var authorization = CreateAuthorization(path, json);
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, path);
+        
+        request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+        request.Headers.Add("Authorization", authorization);
+
+        using var response = await _httpClient.SendAsync(request);
+        return await response.Content.ReadAsStringAsync();
+    } 
 }

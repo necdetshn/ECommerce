@@ -12,4 +12,5 @@ public class Order
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public int OrderStatuId { get; set; }
     public OrderStatu OrderStatu { get; set; } = null!;
+    public int? IyzicoPaymentId { get; set; }
 }

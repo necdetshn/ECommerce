@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using System.Text.Json;
 using dotnet_Eticaret.Areas.Admin.Models;
 using dotnet_Eticaret.Models;
+using dotnet_Eticaret.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +11,12 @@ namespace dotnet_Eticaret.Controllers;
 
 public class OrderController : BaseController
 {
-    public OrderController(DataContext context) : base(context) { }
+    private readonly IyzicoPaymentService _iyzicoPaymentService;
+
+    public OrderController(DataContext context, IyzicoPaymentService iyzicoPaymentService) : base(context)
+    {
+        _iyzicoPaymentService = iyzicoPaymentService;
+    }
 
     public IActionResult Index()
     {
@@ -58,14 +65,31 @@ public class OrderController : BaseController
             .Include(o => o.User)
             .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
 
+        var card = await _context.CheckoutCardInformation
+            .FirstOrDefaultAsync(i => i.OrderId == orderId);
+
         if (order == null)
         {
             return Json(new { success = false, message = "Sipariş bulunamadı veya size ait değil." });
         }
 
-        if (order.OrderStatuId == 5)
+        if (order.OrderStatuId == 6)
         {
             return Json(new { success = false, message = "Bu sipariş zaten iptal edilmiştir." });
+        }
+
+        if (card != null && card.IsSuccessful)
+        {
+            var refundJson = await _iyzicoPaymentService.RefundPaymentAsync(card, card.AmountWithdrawn, order.IyzicoPaymentId);
+            using var payment = JsonDocument.Parse(refundJson);
+
+             if (payment.RootElement.GetProperty("status").GetString() != "success")
+            {
+                return Json(new { 
+                    success = false, 
+                    message = "Ücret iadesi başarısız oldu. Lütfen daha sonra tekrar deneyiniz." 
+                });
+            }
         }
 
         try
@@ -116,10 +140,10 @@ public class OrderController : BaseController
                 }
             }
 
-            order.OrderStatuId = 5;
+            order.OrderStatuId = 6;
 
             var existingHistory = await _context.OrderStatuHistories
-                .FirstOrDefaultAsync(h => h.OrderId == order.Id && h.OrderStatuId == 5);
+                .FirstOrDefaultAsync(h => h.OrderId == order.Id && h.OrderStatuId == 6);
 
             if (existingHistory != null)
             {
@@ -130,7 +154,7 @@ public class OrderController : BaseController
                 _context.OrderStatuHistories.Add(new OrderStatuHistory
                 {
                     OrderId = order.Id,
-                    OrderStatuId = 5,
+                    OrderStatuId = 6,
                 });
             }
 
@@ -154,7 +178,7 @@ public class OrderController : BaseController
             await _context.SaveChangesAsync();
 
             var message = refundAmount > 0
-                ? $"Siparişiniz başarıyla iptal edildi. Kullanılan {refundAmount:N2} TL bakiye cüzdanınıza iade edildi."
+                ? $"Siparişiniz başarıyla iptal edildi. \n Kullanılan {refundAmount:N2} TL bakiye  cüzdanınıza iade edildi."
                 : "Siparişiniz başarıyla iptal edildi.";
 
             return Json(new { success = true, message = message });
