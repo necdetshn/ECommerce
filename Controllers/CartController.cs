@@ -854,6 +854,10 @@ public class CartController : BaseController
             IyzicoPaymentId = iyzicoPaymentId,
         };
         
+
+        _context.Orders.Add(order);
+        _context.SaveChanges();
+
         if(paymentMethodId == 1)
         {
             var cardInformation = new CheckoutCardInformation
@@ -869,9 +873,6 @@ public class CartController : BaseController
             };
             _context.CheckoutCardInformation.Add(cardInformation);
         }
-
-        _context.Orders.Add(order);
-        _context.SaveChanges();
 
         var orderStatuHistory = new OrderStatuHistory
         {

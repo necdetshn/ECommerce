@@ -1,3 +1,4 @@
+@using dotnet_Eticaret.Areas.Admin.Models.Coupon
 @model List<Order>
 @{
     ViewData["Title"] = "Gelen Siparişler";
@@ -6,6 +7,8 @@
     double totalRevenue = ViewBag.TotalRevenue ?? 0.0;
     int totalQuantity = ViewBag.TotalQuantity ?? 0;
     double avgOrder = ViewBag.AvgOrder ?? 0.0;
+    var couponUsage = ViewBag.couponUsage as List<CouponUsage>;
+    var walletUsage = ViewBag.walletUsage as List<WalletTransaction>;
 }
 
 <div class="stat-grid">
@@ -113,7 +116,9 @@
                         @foreach (var order in Model)
                         {
                             var items = orderItems.Where(x => x.OrderId == order.Id).ToList();
-                            var orderTotal = items.Sum(x => x.ProductPrice * x.Quantity);
+                            decimal orderTotal = (decimal)items.Sum(x => x.ProductPrice * x.Quantity);
+                            var shippingCost = orderTotal>=500 ? 0 : 49.90m;
+                            orderTotal += shippingCost;
                             var itemCount = items.Sum(x => x.Quantity);
                             var sellerNames = string.Join(", ", items.Select(i => i.Product?.User?.Name).Where(n => !string.IsNullOrEmpty(n)).Distinct());
                             var sellerDisplay = string.IsNullOrEmpty(sellerNames) ? "Satıcı Belirtilmedi" : sellerNames;
@@ -147,6 +152,17 @@
                                 </td>
                                 <td style="text-align: right;">
                                     <strong style="color: #2563eb; font-size: 0.95rem;">
+                                        @{
+                                            if (walletUsage != null && walletUsage.Any())
+                                            {
+                                               orderTotal += walletUsage.Where(a => a.OrderId == order.Id).Sum(s => s.Amount);
+                                            }
+
+                                            if (couponUsage != null && couponUsage.Any())
+                                            {
+                                                orderTotal -= couponUsage.Where(a => a.OrderId == order.Id).Sum(s => s.DiscountAmount);
+                                            }
+                                        }
                                         @orderTotal.ToString("N2") TL
                                     </strong>
                                 </td>

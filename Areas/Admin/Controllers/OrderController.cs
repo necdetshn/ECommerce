@@ -52,6 +52,13 @@ public class OrderController : BaseController
         ViewBag.TotalQuantity = totalQuantity;
         ViewBag.AvgOrder = avgOrder;
 
+        var couponUsage = _context.CouponUsages.ToList();
+
+        var walletUsage = _context.WalletTransactions.ToList();
+
+        ViewBag.couponUsage = couponUsage;
+        ViewBag.walletUsage = walletUsage;
+
         return View(orders);
     }
 
@@ -217,9 +224,19 @@ public class OrderController : BaseController
             .Where(h => h.OrderId == id)
             .OrderBy(h => h.CreatedAt)
             .ToListAsync();
+        
+        var couponUsage = await _context.CouponUsages
+            .Where(a => a.OrderId == id)
+            .ToListAsync();
+
+        var walletUsage = await _context.WalletTransactions
+            .Where(a => a.OrderId == id)
+            .ToListAsync();
 
         ViewBag.Items = items;
         ViewBag.Histories = histories;
+        ViewBag.couponUsage = couponUsage;
+        ViewBag.walletUsage = walletUsage;
 
         return PartialView("Detail", order);
     }
