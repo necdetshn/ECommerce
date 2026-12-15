@@ -1,0 +1,143 @@
+@using System.Security.Claims
+@model List<Category>
+@{
+    ViewData["Title"] = "Kategoriler";
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId);
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Toplam Kategori</span>
+            <span class="stat-card__value">@(Model.Count-1)</span>
+        </div>
+        <div class="stat-card__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Kategorilerdeki Ürünler</span>
+            <span class="stat-card__value">@ViewBag.Products.Count</span>
+        </div>
+        <div class="stat-card__icon" style="background-color: #f0fdf4; color: #16a34a;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7.5 4.27 9 5.15"/>
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                <path d="m3.3 7 8.7 5 8.7-5"/>
+                <path d="M12 22V12"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card__header">
+        <div>
+            <h2 class="admin-card__title">Kategori Listesi</h2>
+        </div>
+        <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Category/Create', 'Yeni Kategori Ekle')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Yeni Kategori Ekle</span>
+        </button>
+    </div>
+
+    <div class="admin-card__body" style="padding: 0;">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state__icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                    </svg>
+                </div>
+                <h3 class="empty-state__title">Henüz kategori bulunmuyor</h3>
+                <p class="empty-state__desc">Mağazanızda ürünleri sınıflandırmak için yeni bir kategori oluşturun.</p>
+                <a asp-action="Create" class="btn-admin btn-admin-primary">+ Kategori Ekle</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">#ID</th>
+                            <th>Kategori Adı</th>
+                            <th>URL Slug</th>
+                            <th style="text-align: center;">Ürün Sayısı</th>
+                            <th style="text-align: right; width: 180px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            @if(category.Url != "gunun-firsatlari")
+                            {
+                            <tr id="category-row-@category.Id">
+                                <td><span class="text-muted">#@category.Id</span></td>
+                                <td>
+                                    <strong>@category.Name</strong>
+                                </td>
+                                <td>
+                                    <code style="background-color: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.8rem; color: var(--primary);">/@category.Url</code>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="admin-badge admin-badge-info">
+                                    @{
+                                        int i=0;
+                                        foreach(var c in @ViewBag.Products)
+                                        {
+                                            if (c == category.Id)
+                                            {
+                                                i+=1;
+                                            } 
+                                        }
+                                    }
+                                    @i
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="table-actions" style="justify-content: flex-end;">
+                                        <a asp-area="Management" asp-controller="Product" asp-action="Index" asp-route-categoryId="@category.Id" target="_blank" class="btn-admin btn-admin-outline btn-admin-sm" title="Tümünü Gör">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                                <polyline points="15 3 21 3 21 9"/>
+                                                <line x1="10" x2="21" y1="14" y2="3"/>
+                                            </svg>
+                                        </a>
+                                        @if(User.IsInRole("Admin"))
+                                        {
+                                            <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" title="Düzenle" 
+                                                    onclick="openFormModal('/Management/Category/Edit/@category.Url', 'Kategori Düzenle: @Html.Raw(category.Name.Replace("'", "\\'"))')">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" class="btn-admin btn-admin-danger btn-admin-sm" title="Sil" onclick="openDeleteModal(@category.Id, '@Html.Raw(category.Name.Replace("'", "\\'"))', '/Management/Category/Delete', '#category-row-@category.Id', 'kategorisini')">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M3 6h18"></path>
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

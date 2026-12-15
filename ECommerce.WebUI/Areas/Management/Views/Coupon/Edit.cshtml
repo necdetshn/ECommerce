@@ -1,0 +1,293 @@
+@model Coupon
+@{
+    ViewData["Title"] = "Kupon Düzenle";
+    var existingRules = (List<CouponRule>)(ViewBag.ExistingRules ?? new List<CouponRule>());
+}
+
+<div class="admin-card">
+    <div class="admin-card__header">
+        <h2 class="admin-card__title">Kupon Düzenle: @Model.Code</h2>
+        <a asp-action="Index" class="btn-admin btn-admin-outline btn-admin-sm">
+            &larr; Kuponlara Dön
+        </a>
+    </div>
+
+    <div class="admin-card__body">
+        <form asp-action="Edit" method="post" id="couponEditForm" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="UserId" />
+
+            <div asp-validation-summary="ModelOnly" class="admin-alert admin-alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "flex");"></div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="Code" class="form-label">Kupon Kodu <span style="color:#ef4444;">*</span></label>
+                    <input asp-for="Code" class="form-control" placeholder="Örn: INDIRIM20" style="text-transform: uppercase; font-family: monospace; font-weight: 700; letter-spacing: 1px;" required />
+                    <span asp-validation-for="Code" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Müşterilerin ödeme adımında gireceği benzersiz kod.</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Name" class="form-label">Kupon / Kampanya Adı</label>
+                    <input asp-for="Name" class="form-control" placeholder="Örn: Yeni Üye Hoşgeldin Kampanyası" />
+                    <span asp-validation-for="Name" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Yönetim panelinde kuponu tanımanızı sağlayan başlık.</small>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="DiscountType" class="form-label">İndirim Türü <span style="color:#ef4444;">*</span></label>
+                    <select asp-for="DiscountType" class="form-control" required>
+                        <option value="">-- İndirim Türü Seçiniz --</option>
+                        <option value="Percentage">Yüzdelik İndirim (%)</option>
+                        <option value="Fixed">Sabit Tutar İndirimi (TL)</option>
+                    </select>
+                    <span asp-validation-for="DiscountType" style="color: #ef4444; font-size: 0.8rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DiscountValue" class="form-label">İndirim Miktarı <span style="color:#ef4444;">*</span></label>
+                    <input asp-for="DiscountValue" type="number" min="1" class="form-control" placeholder="Örn: 15 veya 100" required />
+                    <span asp-validation-for="DiscountValue" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Yüzde ise oran (örn: 20), sabit ise TL tutarı (örn: 100).</small>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="MinimumOrderAmount" class="form-label">Minimum Sepet Tutarı (TL)</label>
+                    <input asp-for="MinimumOrderAmount" type="number" min="0" class="form-control" placeholder="0 (Sınırsız)" />
+                    <span asp-validation-for="MinimumOrderAmount" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Kuponun geçerli olması için gereken alt sepet tutarı.</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Quantity" class="form-label">Kalan / Toplam Kullanım Limiti (Adet) <span style="color:#ef4444;">*</span></label>
+                    <input asp-for="Quantity" type="number" min="0" class="form-control" placeholder="Örn: 100" required />
+                    <span asp-validation-for="Quantity" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Bu kuponun kalan kullanım hakkı adedi.</small>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="StartDate" class="form-label">Başlangıç Tarihi <span style="color:#ef4444;">*</span></label>
+                    <input asp-for="StartDate" type="datetime-local" value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required />
+                    <span asp-validation-for="StartDate" style="color: #ef4444; font-size: 0.8rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label">Bitiş Tarihi (Opsiyonel)</label>
+                    <input asp-for="EndDate" type="datetime-local" value="@(Model.EndDate.HasValue ? Model.EndDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")" class="form-control" />
+                    <span asp-validation-for="EndDate" style="color: #ef4444; font-size: 0.8rem;"></span>
+                    <small class="text-muted" style="font-size: 0.75rem;">Boş bırakılırsa kupon süresiz olarak geçerli kalır.</small>
+                </div>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.5rem; margin-bottom: 1.25rem;">
+                <label style="display: flex; align-items: center; gap: 0.65rem; cursor: pointer; margin: 0;">
+                    <input asp-for="Reuse" type="checkbox" style="width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;" />
+                    <div>
+                        <strong style="color: #0f172a; font-size: 0.88rem; display: block;">Tekrar Kullanıma İzin Ver</strong>
+                        <span style="color: #64748b; font-size: 0.78rem;">İşaretlenirse aynı müşteri bu kuponu farklı siparişlerinde tekrar kullanabilir. İşaretlenmezse her müşteri sadece 1 defa yararlanabilir.</span>
+                    </div>
+                </label>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.5rem; margin-bottom: 1.25rem;">
+                <label style="display: flex; align-items: center; gap: 0.65rem; cursor: pointer; margin: 0;">
+                    <input asp-for="IsCombinable" type="checkbox" style="width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;" />
+                    <div>
+                        <strong style="color: #0f172a; font-size: 0.88rem; display: block;">Diğer Kuponlarla Birleştirmeye İzin Ver</strong>
+                        <span style="color: #64748b; font-size: 0.78rem;">İşaretlenirse diğer birleştirilebilir kuponlarla birlikte kullanılabilir.</span>
+                    </div>
+                </label>
+            </div>
+
+            <!-- ================= KUPON KURALLARI / KISITLAMALARI (OPSİYONEL) ================= -->
+            <div class="coupon-rules-section" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+                    <div style="flex: 1;">
+                        <h3 style="font-size: 0.95rem; font-weight: 600; color: #0f172a; margin: 0;">
+                            Kupon Kuralları & Kapsamı (Opsiyonel)
+                        </h3>
+                        <p style="font-size: 0.78rem; color: #64748b; margin: 0.2rem 0 0 0;">
+                            Kural eklenmezse kupon tüm sepet için geçerli olur. İsteğinize göre dilediğiniz kadar kategori, satıcı, kullanıcı veya ürün kuralı ekleyebilirsiniz.
+                        </p>
+                    </div>
+                    <button type="button" id="btnAddRule" class="btn-admin btn-admin-outline" style="white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; font-size: 0.82rem;" onclick="addNewRuleRow()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Kural Ekle</span>
+                    </button>
+                </div>
+
+                <!-- Kural Yok Bilgilendirmesi -->
+                <div id="noRulesAlert" style="text-align: center; padding: 1rem; border: 1px dashed #cbd5e1; border-radius: 6px; background: #ffffff; color: #64748b; font-size: 0.82rem; display: @(existingRules.Any() ? "none" : "block");">
+                    Henüz özel bir kural eklenmedi. Bu kupon tüm sepette genel olarak geçerlidir.
+                </div>
+
+                <!-- Kuralların Ekleneceği Dinamik Alan -->
+                <div id="rulesContainer" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    @if (existingRules.Any())
+                    {
+                        foreach (var rule in existingRules)
+                        {
+                            <div class="rule-row" data-type-id="@rule.CouponTypeId" style="display: flex; align-items: flex-end; gap: 0.75rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem;">
+                                <div style="flex: 1;">
+                                    <label class="form-label" style="font-size: 0.78rem; font-weight: 600; color: #475569; margin-bottom: 0.35rem;">Kural Tipi</label>
+                                    <select name="ruleTypeIds" class="form-control rule-type-select" style="height: 38px; font-size: 0.85rem;" onchange="onRuleTypeChanged(this)">
+                                        <option value="1" selected="@(rule.CouponTypeId == 1)">Kategori</option>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <option value="2" selected="@(rule.CouponTypeId == 2)">Satıcı</option> 
+                                        }           
+                                        <option value="3" selected="@(rule.CouponTypeId == 3)">Kullanıcı</option>
+                                        <option value="4" selected="@(rule.CouponTypeId == 4)">Ürün</option>
+                                    </select>
+                                </div>
+
+                                <div style="flex: 2;" class="rule-target-container">
+                                    <label class="form-label" style="font-size: 0.78rem; font-weight: 600; color: #475569; margin-bottom: 0.35rem;">Geçerli Olacağı Hedef</label>
+                                    @if (rule.CouponTypeId == 1)
+                                    {
+                                        <select class="form-control" name="targetIds" style="height: 38px; font-size: 0.85rem;" required>
+                                            <option value="">-- Kategori Seçiniz --</option>
+                                            @if (ViewBag.Categories != null)
+                                            {
+                                                foreach (var cat in ViewBag.Categories)
+                                                {
+                                                    <option value="@cat.Id" selected="@(cat.Id == rule.TargetId)">@cat.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    }
+                                    else if (rule.CouponTypeId == 2)
+                                    {
+                                        <select class="form-control" name="targetIds" style="height: 38px; font-size: 0.85rem;" required>
+                                            <option value="">-- Satıcı / Mağaza Seçiniz --</option>
+                                            @if (ViewBag.Sellers != null)
+                                            {
+                                                foreach (var seller in ViewBag.Sellers)
+                                                {
+                                                    <option value="@seller.Id" selected="@(seller.Id == rule.TargetId)">@seller.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    }
+                                    else if (rule.CouponTypeId == 3)
+                                    {
+                                        <select class="form-control" name="targetIds" style="height: 38px; font-size: 0.85rem;" required>
+                                            <option value="">-- Kullanıcı / Müşteri Seçiniz --</option>
+                                            @if (ViewBag.Users != null)
+                                            {
+                                                foreach (var user in ViewBag.Users)
+                                                {
+                                                    <option value="@user.Id" selected="@(user.Id == rule.TargetId)">@user.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    }
+                                    else if (rule.CouponTypeId == 4)
+                                    {
+                                        <select class="form-control" name="targetIds" style="height: 38px; font-size: 0.85rem;" required>
+                                            <option value="">-- Ürün Seçiniz --</option>
+                                            @if (ViewBag.Products != null)
+                                            {
+                                                foreach (var prod in ViewBag.Products)
+                                                {
+                                                    <option value="@prod.Id" selected="@(prod.Id == rule.TargetId)">@prod.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    }
+                                </div>
+
+                                <div style="flex-shrink: 0;">
+                                    <button type="button" class="btn-admin btn-admin-danger" style="width: 38px; height: 38px; padding: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;" title="Kuralı Kaldır" onclick="removeRuleRow(this)">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Gizli Şablon Dropdown'lar (JavaScript Hedef Seçimi İçin Buradan Klonlar) -->
+            <template id="ruleTemplates">
+                <!-- Kategori Seçim Şablonu (TypeId = 1) -->
+                <select class="template-target-1 form-control" style="height: 38px; font-size: 0.85rem;">
+                    <option value="">-- Kategori Seçiniz --</option>
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var cat in ViewBag.Categories)
+                        {
+                            <option value="@cat.Id">@cat.Name</option>
+                        }
+                    }
+                </select>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <!-- Satıcı Seçim Şablonu (TypeId = 2) -->
+                    <select class="template-target-2 form-control" style="height: 38px; font-size: 0.85rem;">
+                        <option value="">-- Satıcı / Mağaza Seçiniz --</option>
+                        @if (ViewBag.Sellers != null)
+                        {
+                            foreach (var seller in ViewBag.Sellers)
+                            {
+                                <option value="@seller.Id">@seller.Name</option>
+                            }
+                        }
+                    </select>
+                }
+
+                <!-- Kullanıcı Seçim Şablonu (TypeId = 3) -->
+                <select class="template-target-3 form-control" style="height: 38px; font-size: 0.85rem;">
+                    <option value="">-- Kullanıcı / Müşteri Seçiniz --</option>
+                    @if (ViewBag.Users != null)
+                    {
+                        foreach (var user in ViewBag.Users)
+                        {
+                            <option value="@user.Id">@user.Name</option>
+                        }
+                    }
+                </select>
+
+                <!-- Ürün Seçim Şablonu (TypeId = 4) -->
+                <select class="template-target-4 form-control" style="height: 38px; font-size: 0.85rem;">
+                    <option value="">-- Ürün Seçiniz --</option>
+                    @if (ViewBag.Products != null)
+                    {
+                        foreach (var prod in ViewBag.Products)
+                        {
+                            <option value="@prod.Id">@prod.Name</option>
+                        }
+                    }
+                </select>
+            </template>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                <button type="button" class="btn-admin btn-admin-outline" onclick="closeFormModal()">
+                    Vazgeç
+                </button>
+                <button type="submit" class="btn-admin btn-admin-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    <span>Değişiklikleri Kaydet</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

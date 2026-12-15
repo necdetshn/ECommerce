@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="ECommerce.Business/ECommerce.Business.csproj" Id="35bfa33a-956e-45f3-8df5-437d48c0f4f6" />
+  <Project Path="ECommerce.Contracts/ECommerce.Contracts.csproj" Id="5256fa0c-7bfd-439d-b251-14fde6d8a4b8" />
+  <Project Path="ECommerce.DataAccess/ECommerce.DataAccess.csproj" Id="a207c058-7aa3-473e-ba8d-09683c6b5fc1" />
+  <Project Path="ECommerce.Entities/ECommerce.Entities.csproj" Id="5754832c-0c19-446c-98a3-eea70bb68b23" />
+  <Project Path="ECommerce.Integrations/ECommerce.Integrations.csproj" Id="b9aeeddf-bf3e-4a2f-8387-015a95a2b488" />
+  <Project Path="ECommerce.WebUI/ECommerce.WebUI.csproj" />
+</Solution>

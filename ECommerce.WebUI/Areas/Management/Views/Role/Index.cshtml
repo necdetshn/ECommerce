@@ -1,0 +1,108 @@
+@model List<Role>
+@{
+    ViewData["Title"] = "Roller";
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Toplam Rol</span>
+            <span class="stat-card__value">@Model.Count</span>
+        </div>
+        <div class="stat-card__icon" style="background-color: #f5f3ff; color: #7c3aed;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card__header">
+        <div>
+            <h2 class="admin-card__title">Rol Listesi</h2>
+        </div>
+        <div>
+            <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Role/Create', 'Yeni Rol Ekle')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Yeni Rol Ekle</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-card__body" style="padding: 0;">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state__icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                    </svg>
+                </div>
+                <h3 class="empty-state__title">Henüz rol bulunmuyor</h3>
+                <p class="empty-state__desc">Yetkilendirme yönetimi için yeni bir rol oluşturun.</p>
+                <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Role/Create', 'Yeni Rol Ekle')">+ Rol Ekle</button>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">#ID</th>
+                            <th style="text-align: center;">Rol Adı</th>
+                            <th style="text-align: center;">Kullanıcı Sayısı</th>
+                            <th style="text-align: right; width: 180px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var role in Model)
+                        {
+                            
+                            <tr id="role-row-@role.Id">
+                                <td><span class="text-muted">#@role.Id</span></td>
+                                <td style="text-align: center;">
+                                    <span class="admin-badge admin-badge-info role-badge">
+                                        @role.Name
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    @{
+                                        int count = ((List<UserRole>)ViewBag.UserRoles)
+                                            .Count(ur => ur.RoleId == role.Id);
+                                    }
+                                    <span class="role-count @(count == 0 ? "role-count-empty" : "")">
+                                        @count
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="table-actions" style="justify-content: flex-end;">
+                                        <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" title="Düzenle" onclick="openFormModal('/Management/Role/Edit/@role.Id', 'Rol Düzenle: @Html.Raw(role.Name.Replace("'", "\\'"))')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="btn-admin btn-admin-danger btn-admin-sm" title="Sil" onclick="openDeleteModal(@role.Id, '@Html.Raw(role.Name.Replace("'", "\\'"))', '/Management/Role/Delete', '#role-row-@role.Id', 'rolünü')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M3 6h18"></path>
+                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

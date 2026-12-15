@@ -1,0 +1,357 @@
+@model List<Product>
+@{
+    var seller = ViewBag.Seller as User;
+    var sellerName = seller?.Name ?? ViewBag.SellerName as string ?? "Mağaza";
+
+    ViewData["Title"] = $"{sellerName} - Mağaza Vitrini";
+
+    var products = Model ?? new List<Product>();
+
+    // Mağazanın ürünlerinin bulunduğu kategoriler ve adetleri
+    var sellerCategories = products
+        .Where(p => p.Category != null)
+        .GroupBy(p => p.Category!)
+        .Select(g => new { Category = g.Key, Count = g.Count() })
+        .OrderByDescending(x => x.Count)
+        .ToList();
+}
+
+<style>
+    /* 1. Tam Ortalanmış Ana Kapsayıcı */
+    .seller-store {
+        max-width: 1240px;
+        margin: 1.5rem auto 3rem auto;
+        padding: 0 1.25rem;
+        width: 100%;
+    }
+
+    /* 2. Mağaza Başlık Kartı */
+    .seller-header {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .seller-header__info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .seller-header__avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background-color: #2563eb;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    .seller-header__title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .seller-header__meta {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+        display: flex;
+        gap: 1rem;
+    }
+
+    /* 3. İki Kolonlu Gövde */
+    .seller-layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    /* Sol Kategori Sidebar */
+    .seller-sidebar {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1.1rem;
+    }
+
+    .seller-sidebar__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        padding-bottom: 0.65rem;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 0.85rem;
+    }
+
+    .seller-sidebar__clear {
+        font-size: 0.75rem;
+        color: #2563eb;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        display: none;
+    }
+
+    .seller-sidebar__clear:hover {
+        text-decoration: underline;
+    }
+
+    .seller-category-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    .seller-category-item {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 0.85rem;
+        color: #334155;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .seller-category-item input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+
+    .seller-category-count {
+        margin-left: auto;
+        color: #94a3b8;
+        font-size: 0.75rem;
+    }
+
+    /* Sağ Ürün Alanı */
+    .seller-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .seller-content__topbar {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .seller-content__count {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .seller-search-input {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        outline: none;
+        width: 240px;
+        transition: border-color 0.2s;
+    }
+
+    .seller-search-input:focus {
+        border-color: #2563eb;
+    }
+
+    /* 4. Mağaza Ürün Izgarası (Masaüstünde 3 kolon = anasayfadaki genişlikle birebir) */
+    .seller-product-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+    }
+
+    .seller-empty-state {
+        grid-column: 1 / -1;
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 3rem 1rem;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    /* Duyarlı Tasarım */
+    @@media (max-width: 992px) {
+        .seller-layout {
+            grid-template-columns: 1fr;
+        }
+        .seller-product-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .seller-product-grid {
+            grid-template-columns: 1fr;
+        }
+        .seller-content__topbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .seller-search-input {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="seller-store">
+    <!-- 1. Sade Mağaza Başlık Kartı -->
+    <div class="seller-header">
+        <div class="seller-header__info">
+            <div class="seller-header__avatar">
+                @(sellerName.Length > 0 ? sellerName.Substring(0, 1).ToUpper() : "M")
+            </div>
+            <div>
+                <h1 class="seller-header__title">@sellerName</h1>
+                <div class="seller-header__meta">
+                    <span>Satıcı Mağazası</span>
+                    @if (seller != null && !string.IsNullOrEmpty(seller.Email))
+                    {
+                        <span>• İletişim: @seller.Email</span>
+                    }
+                    <span>• Toplam <strong>@products.Count</strong> ürün</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. İki Kolonlu Gövde -->
+    <div class="seller-layout">
+        <!-- Sol Kolon: Kategoriler -->
+        <aside class="seller-sidebar">
+            <div class="seller-sidebar__header">
+                <span>Kategoriler</span>
+                <button type="button" class="seller-sidebar__clear" id="btnClearCatFilters">Temizle</button>
+            </div>
+
+            <div class="seller-category-list">
+                @if (sellerCategories.Any())
+                {
+                    foreach (var item in sellerCategories)
+                    {
+                        <label class="seller-category-item">
+                            <input type="checkbox" class="seller-cat-cb" value="@item.Category.Id" />
+                            <span>@item.Category.Name</span>
+                            <span class="seller-category-count">(@item.Count)</span>
+                        </label>
+                    }
+                }
+                else
+                {
+                    <span style="font-size: 0.8rem; color: #94a3b8;">Kategori bulunamadı.</span>
+                }
+            </div>
+        </aside>
+
+        <!-- Sağ Kolon: Ürün Listesi -->
+        <main class="seller-content">
+            <!-- Üst Bar: Arama ve Sayaç -->
+            <div class="seller-content__topbar">
+                <span class="seller-content__count" id="sellerProductCountText">@products.Count ürün listeleniyor</span>
+                <input type="text" id="sellerSearchInput" class="seller-search-input" placeholder="Bu mağazada ara..." />
+            </div>
+
+            <!-- Ürün Izgarası: Anasayfadaki Partial Doğrudan Kullanılıyor -->
+            <div class="product-grid seller-product-grid" id="sellerProductGrid">
+                @if (products.Any())
+                {
+                    foreach (var product in products)
+                    {
+                        @await Html.PartialAsync("Partials/_ProductCard", product)
+                    }
+                }
+                else
+                {
+                    <div class="seller-empty-state">
+                        Bu mağazaya ait henüz yayında ürün bulunmamaktadır.
+                    </div>
+                }
+            </div>
+        </main>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const productCards = document.querySelectorAll('#sellerProductGrid .product-card');
+            const catCheckboxes = document.querySelectorAll('.seller-cat-cb');
+            const clearBtn = document.getElementById('btnClearCatFilters');
+            const searchInput = document.getElementById('sellerSearchInput');
+            const countText = document.getElementById('sellerProductCountText');
+
+            // Kategori filtreleme
+            catCheckboxes.forEach(cb => {
+                cb.addEventListener('change', filterProducts);
+            });
+
+            // Filtreleri temizle butonu
+            clearBtn.addEventListener('click', function () {
+                catCheckboxes.forEach(cb => cb.checked = false);
+                filterProducts();
+            });
+
+            // Ürün arama
+            searchInput.addEventListener('input', filterProducts);
+
+            function filterProducts() {
+                const selectedCatIds = Array.from(catCheckboxes)
+                    .filter(cb => cb.checked)
+                    .map(cb => cb.value);
+
+                clearBtn.style.display = selectedCatIds.length > 0 ? 'inline-block' : 'none';
+
+                const searchText = searchInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                productCards.forEach(card => {
+                    const catId = card.getAttribute('data-category-id');
+                    const name = card.getAttribute('data-name') || '';
+
+                    const matchesCategory = selectedCatIds.length === 0 || selectedCatIds.includes(catId);
+                    const matchesSearch = !searchText || name.includes(searchText);
+
+                    if (matchesCategory && matchesSearch) {
+                        card.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                countText.textContent = `${visibleCount} ürün listeleniyor`;
+            }
+        });
+    </script>
+}

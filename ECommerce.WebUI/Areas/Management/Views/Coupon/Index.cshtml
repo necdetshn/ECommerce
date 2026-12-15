@@ -1,0 +1,204 @@
+@model List<Coupon>
+@{
+    ViewData["Title"] = "Kuponlar";
+    var coupons = Model ?? new List<Coupon>();
+    var totalCoupons = coupons.Count;
+    var activeCoupons = coupons.Count(c => c.StartDate <= DateTime.Now && (!c.EndDate.HasValue || c.EndDate.Value >= DateTime.Now) && ( c.Quantity==null || c.Quantity > 0));
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Toplam Kupon</span>
+            <span class="stat-card__value">@totalCoupons</span>
+        </div>
+        <div class="stat-card__icon stat-card__icon--blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5h16a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 1 2-2Z"/>
+                <path d="m9 15 6-6"/>
+                <circle cx="9" cy="9" r="1"/>
+                <circle cx="15" cy="15" r="1"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Aktif Kuponlar</span>
+            <span class="stat-card__value">@activeCoupons</span>
+        </div>
+        <div class="stat-card__icon stat-card__icon--green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card__header" style="flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+            <h2 class="admin-card__title">İndirim Kuponları</h2>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <form method="get" class="admin-search-form">
+                <input type="text" name="q" value="@ViewBag.SearchTerm" class="admin-search-input" placeholder="Kupon kodu veya adı ara..." />
+            </form>
+
+            <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Coupon/Create', 'Yeni Kupon Oluştur')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Yeni Kupon Ekle</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-card__body" style="padding: 0;">
+        @if (!coupons.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state__icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 5h16a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 1 2-2Z"/>
+                        <path d="m9 15 6-6"/>
+                        <circle cx="9" cy="9" r="1"/>
+                        <circle cx="15" cy="15" r="1"/>
+                    </svg>
+                </div>
+                <h3 class="empty-state__title">Henüz kupon oluşturulmamış</h3>
+                <p class="empty-state__desc">Müşterilerinize alışverişlerinde indirim sağlamak için yeni bir kupon kodu oluşturun.</p>
+                <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Coupon/Create', 'Yeni Kupon Oluştur')">
+                    + Kupon Oluştur
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">#ID</th>
+                            <th>Kupon Kodu & Adı</th>
+                            <th>İndirim</th>
+                            <th>Min. Sepet</th>
+                            <th style="text-align: center;">Kullanım Limiti</th>
+                            <th>Geçerlilik Süresi</th>
+                            <th style="text-align: center;">Durum</th>
+                            <th style="text-align: right; width: 130px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var coupon in coupons)
+                        {
+                            var isExpired = coupon.EndDate.HasValue && coupon.EndDate.Value < DateTime.Now;
+                            var isDepleted = coupon.Quantity <= 0;
+                            var isActive = !isExpired && !isDepleted && coupon.StartDate <= DateTime.Now;
+
+                            <tr id="coupon-row-@coupon.Id">
+                                <td><span class="text-muted" style="font-family: monospace;">#@coupon.Id</span></td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <code style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.5px;">
+                                            @coupon.Code
+                                        </code>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(coupon.Name))
+                                    {
+                                        <div style="font-size: 0.8rem; color: #64748b; margin-top: 3px;">
+                                            @coupon.Name
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (coupon.DiscountType == "Percentage" || coupon.DiscountType == "Yüzde")
+                                    {
+                                        <span class="admin-badge admin-badge-success" style="font-size: 0.82rem; font-weight: 700;">
+                                            %@coupon.DiscountValue İndirim
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-info" style="font-size: 0.82rem; font-weight: 700;">
+                                            @coupon.DiscountValue TL İndirim
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (coupon.MinimumOrderAmount > 0)
+                                    {
+                                        <span style="font-size: 0.85rem; color: #1e293b; font-weight: 600;">
+                                            @coupon.MinimumOrderAmount?.ToString("N0") TL
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size: 0.82rem;">Limitsiz</span>
+                                    }
+                                </td>
+                                <td style="text-align: center;">
+                                    <div style="font-weight: 700; color: #0f172a; font-size: 0.88rem;">
+                                        @(coupon.Quantity>0 ? $"{@coupon.Quantity} Adet" : "Limitsiz")
+                                    </div>
+                                    <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">
+                                        @(coupon.Reuse ? "Tekrar Kullanılabilir" : "Tek Kullanımlık")
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 0.82rem; color: #1e293b; font-weight: 500;">
+                                        @coupon.StartDate.ToString("HH:mm dd.MM.yyyy")
+                                    </div>
+                                    <div style="font-size: 0.80rem; color: #94a3b8;">
+                                        @(coupon.EndDate.HasValue ? coupon.EndDate.Value.ToString("HH:mm:ss dd.MM.yyyy") : "Süresiz")
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    @if (isActive)
+                                    {
+                                        <span class="admin-badge admin-badge-success">Aktif</span>
+                                    }
+                                    else if (isExpired)
+                                    {
+                                        <span class="admin-badge admin-badge-danger">Süresi Doldu</span>
+                                    }
+                                    else if (isDepleted)
+                                    {
+                                        <span class="admin-badge admin-badge-warning">Tükendi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-light">Beklemede</span>
+                                    }
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="table-actions" style="justify-content: flex-end;">
+                                        <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" title="Düzenle" 
+                                                onclick="openFormModal('/Management/Coupon/Edit/@coupon.Id', 'Kupon Düzenle: @Html.Raw(coupon.Code.Replace("'", "\\'"))')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="btn-admin btn-admin-danger btn-admin-sm" title="Sil" 
+                                                onclick="openDeleteModal(@coupon.Id, '@Html.Raw(coupon.Code.Replace("'", "\\'"))', '/Management/Coupon/Delete', '#coupon-row-@coupon.Id', 'kuponunu')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M3 6h18"></path>
+                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

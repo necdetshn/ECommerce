@@ -1,0 +1,183 @@
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var isSeller = User.IsInRole("Seller");
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var recentOrders = ViewBag.recentOrders as List<OrderItem> ?? new List<OrderItem>();
+    var lowStockProducts = ViewBag.lowStockProducts as List<Product> ?? new List<Product>();
+    double totalRevenue = ViewBag.totalRevenue != null ? (double)ViewBag.totalRevenue : 0;
+    int totalOrders = ViewBag.totalOrders != null ? (int)ViewBag.totalOrders : 0;
+}
+
+<div class="admin-card welcome-card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
+    <div class="admin-card__header" style="flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 class="admin-card__title" style="font-size: 1.45rem;">
+                Hoş Geldiniz@(User.Identity?.IsAuthenticated == true ? $", {User.Identity.Name}" : "") 👋
+            </h2>
+            <p class="welcome-card__desc" style="color: #64748b; font-size: 0.92rem; margin-top: 0.35rem;">
+                @(isSeller 
+                    ? "Satıcı panelinizden siparişlerinizi, ürün stoklarınızı ve satış performansınızı anlık olarak takip edebilirsiniz." 
+                    : "Mağazanızın tüm sipariş, ürün, kategori ve sistem süreçlerini bu panel üzerinden yönetebilirsiniz.")
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            @if (isSeller)
+            {
+                <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Product/Create', 'Yeni Ürün Ekle')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Yeni Ürün Ekle</span>
+                </button>
+                <a asp-area="Management" asp-controller="Order" asp-action="Index" class="btn-admin btn-admin-light">
+                    Siparişleri İncele
+                </a>
+                <a asp-area="" asp-controller="Seller" asp-action="Index" asp-route-url="@userId" class="btn-admin btn-admin-outline">
+                    <span>Mağazayı Gör</span> &rarr;
+                </a>
+            }
+            else
+            {
+                <a asp-area="Management" asp-controller="Order" asp-action="Index" class="btn-admin btn-admin-primary">
+                    Tüm Siparişler
+                </a>
+                <a asp-area="Management" asp-controller="Product" asp-action="Index" class="btn-admin btn-admin-light">
+                    Ürün Yönetimi
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="stat-grid" style="margin-bottom: 1.75rem;">
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Toplam Satış (Ciro)</span>
+            <span class="stat-card__value">@totalRevenue.ToString("N2") TL</span>
+        </div>
+        <div class="stat-card__icon stat-card__icon--green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Toplam Sipariş</span>
+            <span class="stat-card__value">@totalOrders</span>
+        </div>
+        <div class="stat-card__icon stat-card__icon--blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="8" cy="21" r="1"/>
+                <circle cx="19" cy="21" r="1"/>
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Satıştaki Ürün</span>
+            <span class="stat-card__value">@ViewBag.productsIsActive / @ViewBag.products</span>
+        </div>
+        <div class="stat-card__icon stat-card__icon--purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m7.5 4.27 9 5.15"/>
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                <path d="m3.3 7 8.7 5 8.7-5"/>
+                <path d="M12 22V12"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Kategori Çeşidi</span>
+            <span class="stat-card__value">@(ViewBag.categories-1)</span>
+        </div>
+        <div class="stat-card__icon stat-card__icon--yellow">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 1.5rem; align-items: start;">
+    
+    
+
+    <div style="display: flex; flex-direction: column; gap: 0.50rem;">
+        
+        <div class="admin-card">
+            <div class="admin-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="admin-card__title" style="font-size: 1.05rem;">
+                    ⚠️ Kritik Stok Takibi
+                </h3>
+                <a asp-area="Management" asp-controller="Product" asp-action="Index" style="font-size: 0.82rem; font-weight: 600; color: #2563eb; text-decoration: none;">
+                    Ürünler &rarr;
+                </a>
+            </div>
+
+            <div class="admin-card__body" style="padding: 0.75rem 1.25rem;">
+                @if (!lowStockProducts.Any())
+                {
+                    <div style="padding: 1.5rem 0.5rem; text-align: center; color: #10b981;">
+                        <span style="font-size: 1.5rem; display: block; margin-bottom: 0.35rem;">✓</span>
+                        <strong style="font-size: 0.90rem;">Tüm stoklar güvenli seviyede!</strong>
+                        <p style="font-size: 0.78rem; color: #64748b; margin: 0.25rem 0 0 0;">Stoku 10 adedin altında olan ürününüz bulunmuyor.</p>
+                    </div>
+                }
+                else
+                {
+                    <div style="display: flex; flex-direction: column; gap: 0.60rem;">
+                        @foreach (var prod in lowStockProducts)
+                        {
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid #f1f5f9; gap: 0.75rem;">
+                                <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0;">
+                                    <img src="~/image/product/@(prod.Image ?? "placeholder.png")" alt="@prod.Name"
+                                         style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; flex-shrink: 0;"
+                                         onerror="this.onerror=null; this.src='/image/placeholder.png';" />
+                                    <div style="min-width: 0;">
+                                        <div style="font-size: 0.82rem; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                            @prod.Name
+                                        </div>
+                                        <small style="color: #94a3b8; font-size: 0.72rem;">@prod.Price.ToString("N2") TL</small>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
+                                    <span class="admin-badge @(prod.Stock <= 0 ? "admin-badge-danger" : "admin-badge-warning")" style="font-size: 0.72rem;">
+                                        @(prod.Stock <= 0 ? "Tükendi" : $"Son {prod.Stock}")
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-card" style="background: #f8fafc; border: 1px dashed #cbd5e1;">
+            <div class="admin-card__body" style="padding: 1.25rem;">
+                <div style="display: flex; align-items: flex-start; gap: 0.85rem;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                        💡
+                    </div>
+                    <div>
+                        <strong style="font-size: 0.88rem; color: #0f172a; display: block;">Satıcı Performans İpucu</strong>
+                        <p style="font-size: 0.80rem; color: #64748b; margin: 0.35rem 0 0 0; line-height: 1.45;">
+                            Siparişlerinizi aynı gün kargoya vermek müşteri memnuniyet puanınızı ve vitrinde öne çıkma oranınızı artırır.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

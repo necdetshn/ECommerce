@@ -1,0 +1,399 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Ürünler";
+    var totalProducts = Model.Count;
+    var activeProducts = Model.Count(p => p.IsActive);
+    var homeProducts = Model.Count(p => p.IsHome);
+    var dealProducts = Model.Count(p => p.IsOpportunity == true);
+    var products = Model;
+}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Toplam Ürün</span>
+            <span class="stat-card__value" id="totalCount">@totalProducts</span>
+        </div>
+        <div class="stat-card__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m7.5 4.27 9 5.15"/>
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                <path d="m3.3 7 8.7 5 8.7-5"/>
+                <path d="M12 22V12"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Aktif Ürünler</span>
+            <span class="stat-card__value" id="activeCount">@activeProducts</span>
+        </div>
+        <div class="stat-card__icon" style="background-color: #dcfce7; color: #166534;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Vitrin (Anasayfa)</span>
+            <span class="stat-card__value" id="homeCount">@homeProducts</span>
+        </div>
+        <div class="stat-card__icon" style="background-color: #eff6ff; color: #2563eb;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card__info">
+            <span class="stat-card__title">Günün Fırsatları</span>
+            <span class="stat-card__value" id="dealCount">@dealProducts</span>
+        </div>
+        <div class="stat-card__icon" style="background-color: #fef9c3; color: #854d0e;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<style>
+    .deleted-toggle-wrapper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 0.35rem 0.8rem 0.35rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .deleted-toggle-wrapper:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #334155;
+    }
+    .deleted-toggle-wrapper.active {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #dc2626;
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.08);
+    }
+    .toggle-switch-track {
+        position: relative;
+        width: 32px;
+        height: 18px;
+        background: #cbd5e1;
+        border-radius: 9999px;
+        transition: background-color 0.2s ease;
+        flex-shrink: 0;
+    }
+    .toggle-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        background: #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .deleted-toggle-wrapper input:checked ~ .toggle-switch-track {
+        background: #ef4444;
+    }
+    .deleted-toggle-wrapper input:checked ~ .toggle-switch-track .toggle-switch-thumb {
+        transform: translateX(14px);
+    }
+    .deleted-toggle-icon {
+        display: inline-flex;
+        align-items: center;
+        transition: transform 0.2s ease;
+    }
+    .deleted-toggle-wrapper.active .deleted-toggle-icon {
+        transform: scale(1.1);
+        color: #dc2626;
+    }
+</style>
+
+<div class="admin-card">
+    <div class="admin-card__header" style="flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+            <h2 class="admin-card__title" style="margin: 0;">Ürün Listesi</h2>
+            @if (User.IsInRole("Admin"))
+            {
+                <label class="deleted-toggle-wrapper" id="deletedToggleLabel">
+                    <input id="IsDeleted" type="checkbox" onchange="toggleDeletedProducts(this)" style="display: none;" />
+                    <span class="toggle-switch-track">
+                        <span class="toggle-switch-thumb"></span>
+                    </span>
+                    <span class="deleted-toggle-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </span>
+                    <span>Silinen Ürünleri Göster</span>
+                </label>
+            }
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <form method="get" class="admin-search-form">
+                <input type="text" name="q" value="@ViewBag.SearchTerm" class="admin-search-input" placeholder="Ürün ara..." />
+                @if (ViewBag.SelectedCategoryId != null)
+                {
+                    <input type="hidden" name="categoryId" value="@ViewBag.SelectedCategoryId" />
+                }
+            </form>
+                @if (!User.IsInRole("Admin"))
+            {
+                <button type="button" class="btn-admin btn-admin-primary" onclick="openFormModal('/Management/Product/Create', 'Yeni Ürün Ekle')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Yeni Ürün Ekle</span>
+                </button>
+            }
+            
+        </div>
+    </div>
+
+    <!-- Kategori Butonları -->
+    <div class="category-filter-bar">
+        <a asp-action="Index" asp-route-q="@ViewBag.SearchTerm" class="category-btn @(ViewBag.SelectedCategoryId == null ? "active" : "")">
+            Tümü
+        </a>
+        @if (ViewBag.Categories != null)
+        {
+            foreach (var category in ViewBag.Categories)
+            {
+                if(category.Url != "gunun-firsatlari")
+                {
+                    <a asp-action="Index" asp-route-categoryId="@category.Id" asp-route-q="@ViewBag.SearchTerm" 
+                    class="category-btn @(ViewBag.SelectedCategoryId == category.Id ? "active" : "")">
+                        @category.Name
+                    </a>
+                }
+            }
+        }
+    </div>
+
+    <div class="admin-card__body" style="padding: 0;">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state__icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="m7.5 4.27 9 5.15"/>
+                        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                        <path d="m3.3 7 8.7 5 8.7-5"/>
+                        <path d="M12 22V12"/>
+                    </svg>
+                </div>
+                <h3 class="empty-state__title">Henüz ürün bulunmuyor</h3>
+                <p class="empty-state__desc">Mağazanıza ilk ürünü ekleyerek satış yapmaya başlayabilirsiniz.</p>
+                <a asp-action="Create" class="btn-admin btn-admin-primary">+ Ürün Ekle</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="admin-table" id="productsTable">
+                    <thead>
+                        <tr><th>Id</th>
+                            <th style="width: 60px;">Resim</th>
+                            <th style="width: 190px">Ürün Bilgisi</th>
+                            <th style="width: 150px;text-align: center;">Kategori</th>
+                            <th style="text-align: center; width:10%">Fiyat</th>
+                            <th style="text-align: center; width: 95px">Durum</th>
+                            <th style="text-align: center;">Vitrin</th>
+                            <th style="text-align: center; width: 9%">Fırsat</th>
+                            @if (!User.IsInRole("Seller"))
+                            {
+                                <th style="text-align: center">Satıcı</th>
+                            }
+                            <th style="text-align: center; width: 120px;">Stok</th>
+                            <th style="text-align: right; width: 140px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr id="product-row-@product.Id" 
+                                class="@(product.IsDeleted ? "deleted-product" : "")" 
+                                style="@(product.IsDeleted ? "display: none; background-color: #fef2f2;" : "")">
+                                <td>
+                                    <div style="font-weight: 600; color: var(--text-title);">#@product.Id</div>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(product.Image))
+                                    {
+                                        <img src="~/image/product/@product.Image" alt="@product.Name" class="admin-table-img" onerror="this.onerror=null; this.src='/image/placeholder.png';" />
+                                    }
+                                    else
+                                    {
+                                        <div class="admin-table-img" style="display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#94a3b8;font-size:0.65rem;">Resim Yok</div>
+                                    }
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; color: var(--text-title);">@product.Name</div>
+                                    <div style="font-size: 0.75rem; color: #64748b;">
+                                        <code>/@product.Url</code>
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="admin-badge admin-badge-info">
+                                        @(product.Category?.Name ?? "Kategorisiz")
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <strong style="color: var(--text-title); font-size: 0.95rem;">
+                                        @product.Price.ToString("N2") ₺
+                                    </strong>
+                                </td>
+                                <td style="text-align: center;">
+                                    @if (product.IsDeleted)
+                                    {
+                                        <span class="admin-badge admin-badge-danger" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;">Silindi</span>
+                                    }
+                                    else if (product.IsActive)
+                                    {
+                                        <span class="admin-badge admin-badge-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-danger">Pasif</span>
+                                    }
+                                </td>
+                                <td style="text-align: center;">
+                                    @if (product.IsHome)
+                                    {
+                                        <span class="admin-badge admin-badge-success">Evet</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size: 0.8rem;">-</span>
+                                    }
+                                </td>
+                                <td style="text-align: center;">
+                                    @if (product.IsOpportunity == true)
+                                    {
+                                        <span class="admin-badge admin-badge-warning">Fırsat 🔥</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size: 0.8rem;">-</span>
+                                    }
+                                </td>
+                                @if (!User.IsInRole("Seller"))
+                                {
+                                    <td style="text-align: center;">
+                                        <span class="admin-badge admin-badge-purple">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+                                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                                                <path d="M3 6h18"/>
+                                                <path d="M16 10a4 4 0 0 1-8 0"/>
+                                            </svg>
+                                            @(product.User?.Name ?? "Satıcı Yok")
+                                        </span>
+                                    </td>
+                                }
+                                
+                                <td style="text-align: center;">
+                                    @if (product.Stock <= 0)
+                                    {
+                                        <span class="admin-badge admin-badge-danger" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700;">
+                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+                                            Tükendi (0)
+                                        </span>
+                                    }
+                                    else if (product.Stock <= 10)
+                                    {
+                                        <span class="admin-badge admin-badge-warning" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700;" title="Kritik Stok Seviyesi">
+                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+                                            @product.Stock Adet
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-success" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600;">
+                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+                                            @product.Stock Adet
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="table-actions" style="justify-content: flex-end;">
+                                        <a href="/Product/Deails/@product.Url" target="_blank" class="btn-admin btn-admin-outline btn-admin-sm" title="Sitede Gör">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                                <polyline points="15 3 21 3 21 9"/>
+                                                <line x1="10" x2="21" y1="14" y2="3"/>
+                                            </svg>
+                                        </a>
+                                       
+                                        @if(User.IsInRole("Seller"))
+                                        {
+                                            <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" title="Düzenle" 
+                                                    onclick="openFormModal('/Management/Product/Edit/@product.Id', 'Ürün Düzenle: @Html.Raw(product.Name.Replace("'", "\\'"))')">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                                                </svg>  
+                                            </button>
+                                            
+                                            <button type="button" 
+                                                    class="btn-admin btn-admin-danger btn-admin-sm" 
+                                                    title="Sil" 
+                                                    onclick="openDeleteModal(@product.Id, '@Html.Raw(product.Name.Replace("'", "\\'"))', '/Management/Product/Delete', '#product-row-@product.Id', 'ürününü')">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M3 6h18"></path>
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleDeletedProducts(checkbox) {
+            var label = document.getElementById('deletedToggleLabel');
+            if (label) {
+                label.classList.toggle('active', checkbox.checked);
+            }
+            var rows = document.querySelectorAll('.deleted-product');
+            rows.forEach(function (row) {
+                row.style.display = checkbox.checked ? '' : 'none';
+            });
+        }
+
+        $(document).on('change', '#IsDeleted', function () {
+            toggleDeletedProducts(this);
+        });
+    </script>
+}

@@ -1,0 +1,79 @@
+@model List<Cart>
+
+<!-- Karartma Katmanı -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<!-- Yan Sepet Paneli (Cart Drawer) -->
+<aside class="cart-drawer" id="cartDrawer" aria-label="Alışveriş Sepeti">
+    <header class="cart-drawer__header">
+        <h2 class="cart-drawer__title">Sepetim (<span id="cartDrawerCount">@Model.Sum(x => x.Quantity)</span>)</h2>
+        <button type="button" class="btn-close" id="btnCloseCart" aria-label="Kapat">&times;</button>
+    </header>
+
+    <div class="cart-drawer__content" id="cartItemsList">
+        @if (!Model.Any())
+        {
+            <div style="text-align: center; padding: 2.5rem 1rem; color: var(--color-text-muted);">
+                <p style="font-size: 2rem; margin-bottom: 0.5rem;">🛒</p>
+                <p>Sepetinizde ürün bulunmuyor.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <div class="cart-item">
+                    <div class="cart-item__thumb">
+                        @if (!string.IsNullOrEmpty(item.Product?.Image))
+                        {   <a href="/Product/Details/@item.Product?.Url">
+                                <img src="~/image/product/@item.Product?.Image" alt="@item.Product?.Name" style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px;" />
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="cart-item__placeholder">Görsel Yok</span>
+                        }
+                    </div>
+                    <div class="cart-item__details">
+                        <a href="/Product/Details/@item.Product?.Url" class="cart-item__title">@item.Product?.Name</a>
+                        <span class="cart-item__price">@((item.Product?.Price ?? 0).ToString("N2")) TL</span>
+                        <div class="cart-item__qty-box">
+
+                            @if (item.Quantity == 1)
+                            {
+                                <button type="button" class="btn-qty btn-qty--minus" data-id="@item.ProductId" style="padding-top:6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                    </svg>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-qty btn-qty--minus" data-id="@item.ProductId">-</button>
+                            }
+                            <span class="cart-item__quantity">@item.Quantity</span>
+                            <button type="button" class="btn-qty btn-qty--plus" data-id="@item.ProductId" style="@(item.Quantity >= (item.Product?.Stock ?? 0) ? "opacity: 0.35" : "")">+</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-item-remove" data-id="@item.ProductId" aria-label="Ürünü Çıkar">&times;</button>
+                </div>
+            }
+        }
+    </div>
+
+    <footer class="cart-drawer__footer">
+        <div class="cart-summary-line">
+            <span>Ara Toplam:</span>
+            <strong id="cartDrawerTotal">@Model.Sum(x => x.Quantity * (x.Product?.Price ?? 0)).ToString("N2") TL</strong>
+        </div>
+        <p class="cart-drawer__shipping-note">Kargo & KDV ödeme adımında hesaplanır.</p>
+        <div class="cart-drawer__actions">
+            <a href="/Cart" class="btn btn--outline btn--block">Sepete Git</a>
+            <a asp-controller="Cart" asp-action="Checkout" class="btn btn--primary btn--block">Hemen Öde</a>
+        </div>
+    </footer>
+</aside>

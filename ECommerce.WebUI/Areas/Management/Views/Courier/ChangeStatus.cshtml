@@ -1,0 +1,99 @@
+@model Order
+
+<style>
+    .status-option-card {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .status-option-card:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+    .status-option-card input:checked + div strong {
+        color: #2563eb;
+    }
+    .status-option-card.status-option-card--danger:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+    .status-option-card.status-option-card--danger input:checked + div strong {
+        color: #dc2626;
+    }
+</style>
+
+<form asp-area="Management" asp-controller="Courier" asp-action="ChangeStatus" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="orderId" value="@Model.Id" />
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="font-size: 0.72rem; text-transform: uppercase; color: #64748b; font-weight: 700; display: block; letter-spacing: 0.5px;">Müşteri</span>
+            <strong style="color: #1e293b; font-size: 0.9rem;">@(Model.User?.Name ?? "Müşteri")</strong>
+            @if (!string.IsNullOrEmpty(Model.User?.Email))
+            {
+                <small style="color: #94a3b8; font-size: 0.75rem; display: block;">@Model.User.Email</small>
+            }
+        </div>
+        <div style="text-align: right;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; color: #64748b; font-weight: 700; display: block; letter-spacing: 0.5px;">Mevcut Aşama</span>
+            <span class="admin-badge admin-badge-info" style="margin-top: 2px;">
+                @(Model.OrderStatu?.Name ?? "Sipariş")
+            </span>
+        </div>
+    </div>
+
+    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; text-transform: uppercase; margin-bottom: 0.6rem; letter-spacing: 0.3px;">
+        Yeni Durum Seçiniz
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem;">
+        <label class="status-option-card">
+            <input type="radio" name="newStatusId" value="3" @(Model.OrderStatuId == 3 ? "checked" : "") style="accent-color: #2563eb; width: 16px; height: 16px;" />
+            <div style="flex: 1;">
+                <strong style="color: #0f172a; font-size: 0.88rem; display: block;">Kargoya Hazır</strong>
+                <span style="color: #64748b; font-size: 0.75rem;">Paket kargo firmasına teslim edildi.</span>
+            </div>
+        </label>
+        <label class="status-option-card">
+            <input type="radio" name="newStatusId" value="4" @(Model.OrderStatuId == 4 ? "checked" : "") style="accent-color: #2563eb; width: 16px; height: 16px;" />
+            <div style="flex: 1;">
+                <strong style="color: #0f172a; font-size: 0.88rem; display: block;">Kargo Alındı</strong>
+                <span style="color: #64748b; font-size: 0.75rem;">Paket kargo firmasına teslim edildi.</span>
+            </div>
+        </label>
+
+        <label class="status-option-card">
+            <input type="radio" name="newStatusId" value="5" @(Model.OrderStatuId == 5 ? "checked" : "") style="accent-color: #2563eb; width: 16px; height: 16px;" />
+            <div style="flex: 1;">
+                <strong style="color: #0f172a; font-size: 0.88rem; display: block;">Teslim Edildi</strong>
+                <span style="color: #64748b; font-size: 0.75rem;">Sipariş müşteriye ulaştı ve tamamlandı.</span>
+            </div>
+        </label>
+
+        <label class="status-option-card status-option-card--danger">
+            <input type="radio" name="newStatusId" value="6" @(Model.OrderStatuId == 6 ? "checked" : "") style="accent-color: #dc2626; width: 16px; height: 16px;" />
+            <div style="flex: 1;">
+                <strong style="color: #b91c1c; font-size: 0.88rem; display: block;">İptal Edildi</strong>
+                <span style="color: #ef4444; font-size: 0.75rem;">Sipariş iptal edilsin.</span>
+            </div>
+        </label>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+        <div style="display: flex; gap: 0.6rem; float:right">
+            <button type="button" class="btn-admin btn-admin-light" onclick="closeFormModal()">
+                Vazgeç
+            </button>
+            <button type="submit" class="btn-admin btn-admin-primary">
+                Durumu Güncelle
+            </button>
+        </div>
+    </div>
+</form>
