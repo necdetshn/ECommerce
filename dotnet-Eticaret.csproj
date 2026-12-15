@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>dotnet_Eticaret</RootNamespace>
     <UserSecretsId>dotnet-Eticaret-7bb51f95-5223-4914-963f-d01e49354d29</UserSecretsId>
+    <PublishDir>D:\Yazılım\asp.net\Publish\ECommerce</PublishDir>
   </PropertyGroup>
 
   <ItemGroup>

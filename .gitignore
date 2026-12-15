@@ -1,6 +1,12 @@
 .vs/
+.vscode/
 bin/
 obj/
-*.user
+Publish/
+
 /cloudflared.exe
-/publish
+/cloudflared.txt
+/config.yml
+
+*.zip
+*.user

@@ -284,7 +284,7 @@ $(document).on("click", function (event) {
                 animateValue("#cartTotalHeader", response.cartTotal);
 
                 animateValue("#cartPageCount", response.cartCount);
-                animateValue("#cartSubTotal", response.cartTotal);
+                $("#cartSubTotal").text(response.cartTotal);                
                 animateValue("#cartGrandTotal", response.grandTotal);
 
                 if (response.shippingCost) {
