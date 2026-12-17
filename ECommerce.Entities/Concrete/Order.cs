@@ -1,15 +1,24 @@
-using ECommerce.Entities.Abstract;
+using ECommerce.Entities.Base;
+using ECommerce.Entities.Enums;
 
 namespace ECommerce.Entities.Concrete;
 
-public class Order : BaseEntity
+public class Order : BaseEntity<int>, ICreationAudit
 {
-    public int UserId { get; set; }
-    public User? User { get; set; }
-    public int PaymentMethodId { get; set; }
-    public PaymentMethod PaymentMethod { get; set; } = null!;
+    public Guid UserId { get; set; }
+    public User User { get; set; } = null!;
+
+    public decimal SubTotal { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public decimal ShippingAmount { get; set; }
+    public decimal TotalAmount { get; set; }
+
+    public PaymentMethod Method { get; set; } 
+    public OrderStatus Status { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
-    public int OrderStatuId { get; set; }
-    public OrderStatus OrderStatu { get; set; } = null!;
-    public int? IyzicoPaymentId { get; set; }
+    public Guid? CreatedByUserId { get; set; }
+
+    public ICollection<OrderItem> OrderItems { get; set; } = [];
+    public ICollection<OrderStatusHistory> StatusHistories { get; set; } = [];
 }

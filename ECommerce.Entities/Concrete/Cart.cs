@@ -1,16 +1,21 @@
-using ECommerce.Entities.Abstract;
+using ECommerce.Entities.Base;
 
 namespace ECommerce.Entities.Concrete;
 
-public class Cart : IEntity, ISoftDelete, IHasCreatedAt
+public class Cart : IEntity, ICreationAudit, ISoftDelete
 {
-    public int UserId { get; set; }
-    public User? User { get; set; }
-    
-    public int ProductId { get; set; }
-    public Product? Product { get; set; }
-    
+    public Guid UserId { get; set; }
+    public User User { get; set; } = null!;
+
+    public Guid ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
     public int Quantity { get; set; }
-    public bool IsDeleted { get; set; } = false;
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public Guid? CreatedByUserId { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public Guid? DeletedByUserId { get; set; }
 }

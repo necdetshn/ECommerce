@@ -1,9 +1,10 @@
-using ECommerce.Entities.Abstract;
+using ECommerce.Entities.Base;
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Concrete;
 
-public class User : BaseEntity, IHasCreatedAt, ISoftDelete
+public class User : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
     [Display(Name = "Kullanıcı Adı")]
     [Required(ErrorMessage = "{0} boş bırakılamaz")]
@@ -18,24 +19,27 @@ public class User : BaseEntity, IHasCreatedAt, ISoftDelete
 
     [Display(Name = "Şifre")]
     [Required(ErrorMessage = "{0} alanı zorunludur.")]
-    [StringLength(64, MinimumLength = 6, ErrorMessage = "{0} en az {2} karakter olmalıdır.")]
     [DataType(DataType.Password)]
-    public string Password { get; set; } = null!;
-
-    public bool IsEmailConfirmed { get; set; } = false;
-    public string? EmailConfirmationToken { get; set; }
-    public DateTime? EmailConfirmationTokenExpiresAt { get; set; }
-
-    public string? PasswordResetToken { get; set; }
-    public DateTime? PasswordResetTokenExpiresAt { get; set; }
-
-    public bool HasReceivedWelcomeEmail { get; set; } = false;
+    public string PasswordHash { get; set; } = null!;
 
     [Display(Name = "Hesap Bakiyesi")]
     [Range(0, 100000000, ErrorMessage = "{0} 0'dan küçük olamaz.")]
-    public decimal Wallet { get; set; } = 50000;
-    public UserRole? UserRole { get; set; }
+    public decimal Wallet { get; set; }
 
-    public bool IsDelete { get; set; } = false;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public Guid? CreatedByUserId { get; set; }
+
+    public DateTime? UpdatedAt { get; set; } 
+    public Guid? UpdatedByUserId { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public Guid? DeletedByUserId { get; set; }
+
+    public bool IsEmailConfirmed { get; set; }
+    public bool IsWelcomeEmailSent { get; set; }
+
+    public ICollection<Role> Roles { get; set; } = [];
+    public ICollection<UserRole> UserRoles { get; set; } = [];
+    public ICollection<UserToken> Tokens { get; set; } = [];
 }

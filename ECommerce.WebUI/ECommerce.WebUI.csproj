@@ -23,4 +23,8 @@
     <ProjectReference Include="..\ECommerce.Integrations\ECommerce.Integrations.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\" />
+  </ItemGroup>
+
 </Project>

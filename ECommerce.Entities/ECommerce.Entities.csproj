@@ -7,8 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Abstract\" />
-    <Folder Include="Enums\" />
+    <Folder Include="Models\Coupons\" />
+    <Folder Include="Models\Emails\" />
+    <Folder Include="Models\Files\" />
+    <Folder Include="Models\Orders\" />
+    <Folder Include="Models\Payments\" />
+    <Folder Include="Models\Roles\" />
+    <Folder Include="Models\Users\" />
+    <Folder Include="Models\Wallets\" />
   </ItemGroup>
 
 </Project>

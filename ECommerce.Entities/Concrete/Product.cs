@@ -1,20 +1,41 @@
+using ECommerce.Entities.Base;
+
 namespace ECommerce.Entities.Concrete;
 
-public class Product
+public class Product : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string Url { get; set; } = null!;
-    public double Price { get; set; }
+    public decimal Price { get; set; }
     public int Stock { get; set; } 
-    public string? Image { get; set; }
     public string? Description { get; set; }
+
     public bool IsActive { get; set; }
-    public bool IsHome { get; set; }
-    public bool? IsOpportunity { get; set; }
-    public bool IsDeleted { get; set; } = false;
-    public int CategoryId { get; set; }
+    public bool IsOnHomePage { get; set; }
+    public bool IsOpportunity { get; set; }
+
+    public Guid? CategoryId { get; set; }
     public Category? Category { get; set; }
-    public int SellerId { get; set; }
-    public User? User { get; set; }
+
+    public Guid SellerId { get; set; }
+    public User Seller { get; set; } = null!;
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public Guid? CreatedByUserId { get; set; }
+    public User? CreatedByUser { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+    public Guid? UpdatedByUserId { get; set; }
+    public User? UpdatedByUser { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public Guid? DeletedByUserId { get; set; }
+    public User? DeletedByUser { get; set; }
+
+
+    public Guid CoverImageId { get; set; }
+    public File CoverImage { get; set; } = null!;
+
+    public ICollection<File> Files { get; set; } = [];
 }

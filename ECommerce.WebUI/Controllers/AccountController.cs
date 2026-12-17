@@ -148,13 +148,13 @@ public class AccountController : BaseController
         }
 
         // Yeni Kayıt Olan Kişi Giriş Yapınca Hoş Geldin E-postası Gönderimi
-        if (!user.HasReceivedWelcomeEmail)
+        if (!user.IsReceivedWelcomeEmail)
         {
             try
             {
                 var baseUrl = $"{Request.Scheme}://{Request.Host}";
                 await _emailService.SendWelcomeEmailAsync(user.Email, user.Name, baseUrl);
-                user.HasReceivedWelcomeEmail = true;
+                user.IsReceivedWelcomeEmail = true;
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -247,7 +247,7 @@ public class AccountController : BaseController
             IsEmailConfirmed = false,
             EmailConfirmationToken = confirmationToken,
             EmailConfirmationTokenExpiresAt = DateTime.UtcNow.AddHours(24),
-            HasReceivedWelcomeEmail = false
+            IsReceivedWelcomeEmail = false
         };
 
         _context.Users.Add(user);

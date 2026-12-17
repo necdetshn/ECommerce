@@ -1,14 +1,14 @@
-using ECommerce.Entities.Abstract;
+using ECommerce.Entities.Base;
+using ECommerce.Entities.Enums;
 
 namespace ECommerce.Entities.Concrete;
 
 public class CouponRule : IEntity
 {
-    public int CouponId { get; set; }
-    public Coupon? Coupon { get; set; }
+    public Guid CouponId { get; set; }
+    public Coupon Coupon { get; set; } = null!;
 
-    public int CouponTypeId { get; set; }
-    public CouponType? CouponType { get; set; }
+    public CouponRuleType Rule { get; set; }
 
-    public int TargetId { get; set; }
+    public Guid TargetId { get; set; }
 }

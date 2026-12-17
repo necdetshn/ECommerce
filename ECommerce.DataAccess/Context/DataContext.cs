@@ -28,7 +28,7 @@ public class DataContext : DbContext
     public DbSet<CouponRule> CouponRules { get; set; }
     public DbSet<CouponType> CouponTypes { get; set; }
     public DbSet<CouponUsage> CouponUsages { get; set; }
-    public DbSet<CardInfo> CheckoutCardInformation { get; set; }
+    public DbSet<SavedCard> CheckoutCardInformation { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,7 +42,7 @@ public class DataContext : DbContext
         modelBuilder.Entity<OrderItem>().HasKey(op => new { op.OrderId, op.ProductId });
         modelBuilder.Entity<OrderStatuHistory>().HasKey(oo => new { oo.OrderId, oo.OrderStatuId });
         modelBuilder.Entity<CouponRule>().HasKey(ct => new { ct.CouponId, ct.CouponTypeId, ct.TargetId });
-        modelBuilder.Entity<CardInfo>().HasKey(cci => cci.OrderId);
+        modelBuilder.Entity<SavedCard>().HasKey(cci => cci.OrderId);
 
         // Current Filter
         modelBuilder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
@@ -88,7 +88,7 @@ public class DataContext : DbContext
             .WithMany()
             .HasForeignKey(p => p.SellerId)
             .IsRequired(false);
-        modelBuilder.Entity<CardInfo>()
+        modelBuilder.Entity<SavedCard>()
             .HasOne(p => p.Order)
             .WithMany()
             .HasForeignKey(p => p.OrderId)
@@ -1234,7 +1234,7 @@ public class DataContext : DbContext
                 Email = "admin@admin.com",
                 Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("admin145"))),
                 IsEmailConfirmed = true,
-                HasReceivedWelcomeEmail = true
+                IsReceivedWelcomeEmail = true
             },
             new User
             {
@@ -1243,7 +1243,7 @@ public class DataContext : DbContext
                 Email = "seller1@seller1.com",
                 Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("seller1"))),
                 IsEmailConfirmed = true,
-                HasReceivedWelcomeEmail = true
+                IsReceivedWelcomeEmail = true
             },
             new User
             {
@@ -1252,7 +1252,7 @@ public class DataContext : DbContext
                 Email = "seller2@seller2.com",
                 Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("seller2"))),
                 IsEmailConfirmed = true,
-                HasReceivedWelcomeEmail = true
+                IsReceivedWelcomeEmail = true
             },
             new User
             {
@@ -1261,7 +1261,7 @@ public class DataContext : DbContext
                 Email = "customer1@customer1.com",
                 Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("customer1"))),
                 IsEmailConfirmed = true,
-                HasReceivedWelcomeEmail = true
+                IsReceivedWelcomeEmail = true
             },
             new User
             {
@@ -1270,7 +1270,7 @@ public class DataContext : DbContext
                 Email = "customer2@custmer2.com",
                 Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("customer2"))),
                 IsEmailConfirmed = true,
-                HasReceivedWelcomeEmail = true
+                IsReceivedWelcomeEmail = true
             },
             new User
             {
@@ -1279,7 +1279,7 @@ public class DataContext : DbContext
                 Email = "courier1@courier1.com",
                 Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("courier1"))),
                 IsEmailConfirmed = true,
-                HasReceivedWelcomeEmail = true
+                IsReceivedWelcomeEmail = true
             });
 
         modelBuilder.Entity<Role>().HasData(

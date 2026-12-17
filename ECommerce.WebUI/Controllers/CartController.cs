@@ -706,7 +706,7 @@ public class CartController : BaseController
         int paymentMethodId,
         string? walletUsed,
         string? couponIds,
-        [FromForm, Bind("CardNumber,CardHolder,CardExpire,CardCvv,Use3DSecure")] CardInfo card)
+        [FromForm, Bind("CardNumber,CardHolder,CardExpire,CardCvv,Use3DSecure")] SavedCard card)
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -859,7 +859,7 @@ public class CartController : BaseController
 
         if(paymentMethodId == 1)
         {
-            var cardInformation = new CardInfo
+            var cardInformation = new SavedCard
             {
                 CardNumber = card.CardNumber,
                 CardHolder = card.CardHolder,
