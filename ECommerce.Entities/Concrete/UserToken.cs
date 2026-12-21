@@ -11,7 +11,7 @@ public class UserToken : BaseEntity<long>
     public UserTokenType TokenType { get; set; }
     public string TokenHash { get; set; } = null!;
 
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime ExpiresAt { get; set; }
     public DateTime? UsedAt { get; set; }
     public DateTime? RevokedAt { get; set; }

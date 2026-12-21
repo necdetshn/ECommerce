@@ -13,8 +13,11 @@
     <Folder Include="Models\Orders\" />
     <Folder Include="Models\Payments\" />
     <Folder Include="Models\Roles\" />
-    <Folder Include="Models\Users\" />
     <Folder Include="Models\Wallets\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.17" />
   </ItemGroup>
 
 </Project>

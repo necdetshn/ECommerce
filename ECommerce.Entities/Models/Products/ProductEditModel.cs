@@ -1,34 +1,35 @@
+using Microsoft.AspNetCore.Http;
 using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Models.Products;
 
 public class ProductEditModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
-    [Required(ErrorMessage = "Ürün Adı zorunludur.")]
+    [Required(ErrorMessage = "Ürün adı zorunludur.")]
     public string Name { get; set; } = null!;
 
-    public string? Url { get; set; }
+    [Required(ErrorMessage = "URL alanı zorunludur.")]
+    [StringLength(100, ErrorMessage = "URL en fazla 100 karakter olabilir.")]
+    public string Url { get; set; } = null!;
 
     [Required(ErrorMessage = "Fiyat alanı zorunludur.")]
     [Range(0.01, double.MaxValue, ErrorMessage = "Fiyat 0'dan büyük olmalıdır.")]
-    public double? Price { get; set; }
+    public decimal Price { get; set; }
 
     [Required(ErrorMessage = "Stok miktarı zorunludur.")]
     [Range(0, int.MaxValue, ErrorMessage = "Stok miktarı 0 veya daha büyük olmalıdır.")]
     public int Stock { get; set; }
-
-    public string? Image { get; set; }
-
-    public string? Exception { get; set; }
+    public string? Description { get; set; }
 
     public bool IsActive { get; set; }
-
     public bool IsHome { get; set; }
-
     public bool IsOpportunity { get; set; }
 
-    [Required(ErrorMessage = "Lütfen bir kategori seçiniz.")]
+    public DateTime? UpdatedAt { get; set; }
+    public Guid? UpdatedByUserId { get; set; }
+
     public Guid? CategoryId { get; set; }
+    public List<IFormFile>? Images { get; set; }
 }

@@ -14,7 +14,6 @@
     <Folder Include="Repositories\" />
     <Folder Include="SeedData\" />
     <Folder Include="Interfaces\" />
-    <Folder Include="Configurations\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -22,6 +22,6 @@ public class SavedCard : IEntity, ICreationAudit
 
     public bool Use3DSecure { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
     public Guid? CreatedByUserId { get; set; }
 }

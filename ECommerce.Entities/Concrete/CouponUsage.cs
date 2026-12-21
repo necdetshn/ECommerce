@@ -2,7 +2,7 @@ using ECommerce.Entities.Base;
 
 namespace ECommerce.Entities.Concrete;
 
-public class CouponUsage : BaseEntity<long>, ICreationAudit
+public class CouponUsage : BaseEntity<long>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
@@ -17,4 +17,11 @@ public class CouponUsage : BaseEntity<long>, ICreationAudit
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public Guid? CreatedByUserId { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+    public Guid? UpdatedByUserId { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public Guid? DeletedByUserId { get; set; }
 }

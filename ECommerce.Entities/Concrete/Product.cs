@@ -33,9 +33,8 @@ public class Product : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDele
     public Guid? DeletedByUserId { get; set; }
     public User? DeletedByUser { get; set; }
 
+    public Guid? CoverImageId { get; set; }
+    public File? CoverImage { get; set; } = null!;
 
-    public Guid CoverImageId { get; set; }
-    public File CoverImage { get; set; } = null!;
-
-    public ICollection<File> Files { get; set; } = [];
+    public ICollection<ProductImage> Images { get; set; } = [];
 }

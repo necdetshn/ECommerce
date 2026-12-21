@@ -10,5 +10,5 @@ public class CouponRule : IEntity
 
     public CouponRuleType Rule { get; set; }
 
-    public Guid TargetId { get; set; }
+    public List<Guid> TargetIds { get; set; } = [];
 }

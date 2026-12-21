@@ -20,5 +20,5 @@ public class Order : BaseEntity<int>, ICreationAudit
     public Guid? CreatedByUserId { get; set; }
 
     public ICollection<OrderItem> OrderItems { get; set; } = [];
-    public ICollection<OrderStatusHistory> StatusHistories { get; set; } = [];
+    public ICollection<OrderStatusHistory> OrderStatusHistories { get; set; } = [];
 }

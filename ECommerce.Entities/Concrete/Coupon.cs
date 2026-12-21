@@ -15,13 +15,13 @@ public class Coupon : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelet
         ErrorMessage = "İndirim Kodu Zorunludur.")]
     public string Code { get; set; } = null!;
 
-    public int? Quantity { get; set; }
-    public bool Reuse { get; set; }
+    public int? Quantity { get; set; } 
+    public bool IsReuse { get; set; }
     public decimal? MinimumOrderAmount { get; set; }
 
     public CouponDiscountType DiscountType { get; set; }
 
-    public decimal? DiscountValue { get; set; }
+    public decimal DiscountValue { get; set; }
 
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; } 
