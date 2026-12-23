@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class UserConfiguration : IEntityTypeConfiguration<User>
+public class UserConfiguration : IEntityTypeConfiguration<UserEntity>
 {
-    public void Configure(EntityTypeBuilder<User> builder)
+    public void Configure(EntityTypeBuilder<UserEntity> builder)
     {
         builder.ConfigureSoftDelete();
         
@@ -29,7 +29,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         // Many-to-Many
         builder.HasMany(u => u.Roles)
             .WithMany(r => r.Users)
-            .UsingEntity<UserRole>(
+            .UsingEntity<UserRoleEntity>(
                 link => link.HasOne(ur => ur.Role)
                     .WithMany(r => r.UserRoles)
                     .HasForeignKey(ur => ur.RoleId)

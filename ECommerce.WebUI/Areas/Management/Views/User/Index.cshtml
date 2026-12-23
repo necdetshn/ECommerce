@@ -1,4 +1,4 @@
-@model List<User>
+@model List<UserEntity>
 @{
     ViewData["Title"] = "Kullanıcılar";
 }
@@ -52,7 +52,7 @@
         </a>
         @if (ViewBag.Roles != null)
         {
-            foreach (var role in (List<Role>)ViewBag.Roles)
+            foreach (var role in (List<RoleEntity>)ViewBag.Roles)
             {
                 <a asp-action="Index" asp-route-roleId="@role.Id" asp-route-q="@ViewBag.SearchTerm" 
                    class="category-btn @(ViewBag.SelectedRoleId != null && (int)ViewBag.SelectedRoleId == role.Id ? "active" : "")">
@@ -106,7 +106,7 @@
                                 <td>
                                     @if (ViewBag.UserRoles != null)
                                     {
-                                        var roles = (List<UserRole>)ViewBag.UserRoles;
+                                        var roles = (List<UserRoleEntity>)ViewBag.UserRoles;
                                         var userRoles = roles.Where(r => r.UserId == user.Id).ToList();
                                         
                                         foreach (var userRole in userRoles)

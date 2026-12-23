@@ -3,7 +3,7 @@ using ECommerce.Entities.Base;
 
 namespace ECommerce.Entities.Concrete;
 
-public class SavedCard : IEntity, ICreationAudit
+public class SavedCardEntity : IEntity, ICreationAudit
 {
     [Required]
     [RegularExpression(@"[0-9]{16}")]
@@ -22,6 +22,6 @@ public class SavedCard : IEntity, ICreationAudit
 
     public bool Use3DSecure { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 }

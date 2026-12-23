@@ -51,7 +51,7 @@ public class AccountController : BaseController
                     }
                     else
                     {
-                        _context.Carts.Add(new Cart
+                        _context.Carts.Add(new CartEntity
                         {
                             UserId = userId,
                             ProductId = item.ProductId,
@@ -80,7 +80,7 @@ public class AccountController : BaseController
 
                     if (!alreadyFavorited)
                     {
-                        _context.Favorites.Add(new Favorite
+                        _context.Favorites.Add(new FavoriteEntity
                         {
                             UserId = userId,
                             ProductId = item.ProductId,
@@ -239,7 +239,7 @@ public class AccountController : BaseController
 
         var confirmationToken = Guid.NewGuid().ToString("N");
 
-        var user = new User
+        var user = new UserEntity
         {
             Name = model.Name,
             Email = model.Email,
@@ -251,11 +251,11 @@ public class AccountController : BaseController
         };
 
         _context.Users.Add(user);
-        _context.UserRoles.Add(new UserRole { User = user, RoleId = customerRole.Id });
+        _context.UserRoles.Add(new UserRoleEntity { User = user, RoleId = customerRole.Id });
         
         await _context.SaveChangesAsync();
         
-        var walletTransaction =new WalletTransaction
+        var walletTransaction =new WalletTransactionEntity
         {
             UserId = user.Id,
             Amount = user.Wallet,

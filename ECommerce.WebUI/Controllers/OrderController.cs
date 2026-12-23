@@ -131,7 +131,7 @@ public class OrderController : BaseController
                         user.Wallet += refundAmount;
                     }
 
-                    _context.WalletTransactions.Add(new WalletTransaction
+                    _context.WalletTransactions.Add(new WalletTransactionEntity
                     {
                         UserId = order.UserId,
                         OrderId = order.Id,

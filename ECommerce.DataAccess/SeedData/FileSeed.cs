@@ -1,12 +1,12 @@
-using File = ECommerce.Entities.Concrete.File;
+using ECommerce.Entities.Concrete;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.SeedData;
 
-public class FileSeed : IEntityTypeConfiguration<File>
+public class FileSeed : IEntityTypeConfiguration<FileEntity>
 {
-    public void Configure(EntityTypeBuilder<File> builder)
+    public void Configure(EntityTypeBuilder<FileEntity> builder)
     {
         builder.HasData(
             CreateCover(SeedIds.Cover01Id, SeedIds.Seller1Id, "k1.webp", 10318),
@@ -36,9 +36,9 @@ public class FileSeed : IEntityTypeConfiguration<File>
             CreateCover(SeedIds.Cover25Id, SeedIds.Seller2Id, "k25.webp", 21080));
     }
 
-    private static File CreateCover(Guid id, Guid sellerId, string fileName, long fileSize)
+    private static FileEntity CreateCover(Guid id, Guid sellerId, string fileName, long fileSize)
     {
-        return new File
+        return new FileEntity
         {
             Id = id,
             UserId = sellerId,

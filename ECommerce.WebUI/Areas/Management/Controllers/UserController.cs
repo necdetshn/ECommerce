@@ -51,7 +51,7 @@ public class UserController : BaseController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(User model, List<int>? roleIds)
+    public async Task<IActionResult> Create(UserEntity model, List<int>? roleIds)
     {
         var nameExists = await _context.Users.AnyAsync(u => u.Name == model.Name);
         var emailExists = await _context.Users.AnyAsync(u => u.Email == model.Email);
@@ -84,7 +84,7 @@ public class UserController : BaseController
             return View(model);
         }
 
-        var user = new User
+        var user = new UserEntity
         {
             Name = model.Name,
             Email = model.Email,
@@ -100,7 +100,7 @@ public class UserController : BaseController
         {
             foreach (var roleId in roleIds.Distinct())
             {
-                _context.UserRoles.Add(new UserRole
+                _context.UserRoles.Add(new UserRoleEntity
                 {
                     UserId = user.Id,
                     RoleId = roleId
@@ -109,7 +109,7 @@ public class UserController : BaseController
             await _context.SaveChangesAsync();
         }
 
-        var walletTransaction = new WalletTransaction
+        var walletTransaction = new WalletTransactionEntity
         {
             UserId = user.Id,
             Amount = model.Wallet,
@@ -157,7 +157,7 @@ public class UserController : BaseController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(User model, List<int>? roleIds)
+    public async Task<IActionResult> Edit(UserEntity model, List<int>? roleIds)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == model.Id);
 
@@ -213,7 +213,7 @@ public class UserController : BaseController
         
         if (user.Wallet != model.Wallet)
         {
-            var walletTransaction = new WalletTransaction
+            var walletTransaction = new WalletTransactionEntity
             {
                 UserId = user.Id,
                 Amount =  model.Wallet - user.Wallet,
@@ -237,7 +237,7 @@ public class UserController : BaseController
         {
             foreach (var rId in roleIds.Distinct())
             {
-                _context.UserRoles.Add(new UserRole
+                _context.UserRoles.Add(new UserRoleEntity
                 {
                     UserId = user.Id,
                     RoleId = rId

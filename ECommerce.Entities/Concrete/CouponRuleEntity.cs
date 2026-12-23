@@ -3,10 +3,10 @@ using ECommerce.Entities.Enums;
 
 namespace ECommerce.Entities.Concrete;
 
-public class CouponRule : IEntity
+public class CouponRuleEntity : IEntity
 {
     public Guid CouponId { get; set; }
-    public Coupon Coupon { get; set; } = null!;
+    public CouponEntity Coupon { get; set; } = null!;
 
     public CouponRuleType Rule { get; set; }
 

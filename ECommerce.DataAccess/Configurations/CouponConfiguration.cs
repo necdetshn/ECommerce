@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class CouponConfiguration : IEntityTypeConfiguration<Coupon>
+public class CouponConfiguration : IEntityTypeConfiguration<CouponEntity>
 {
-    public void Configure(EntityTypeBuilder<Coupon> builder)
+    public void Configure(EntityTypeBuilder<CouponEntity> builder)
     {
         builder.ConfigureSoftDelete();
         

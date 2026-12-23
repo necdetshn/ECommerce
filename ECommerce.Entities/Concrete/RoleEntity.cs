@@ -3,16 +3,20 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Concrete;
 
-public class Role : BaseEntity<int>, ICreationAudit
+public class RoleEntity : BaseEntity<int>, ICreationAudit, ISoftDelete
 {
     [Display(Name = "Rol Adı")]
     [Required(ErrorMessage = "{0} boş bırakılamaz")]
     [RegularExpression(@"^[a-zA-Z0-9çÇğĞıİöÖşŞüÜ]+$", ErrorMessage = "{0} sadece harf ve rakamlardan oluşabilir. Boşluk ve özel karakter kullanılamaz.")]    
     public string Name { get; set; } = null!;
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 
-    public ICollection<User> Users { get; set; } = [];
-    public ICollection<UserRole> UserRoles { get; set; } = [];
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public Guid? DeletedByUserId { get; set; }
+
+    public ICollection<UserEntity> Users { get; set; } = [];
+    public ICollection<UserRoleEntity> UserRoles { get; set; } = [];
 }

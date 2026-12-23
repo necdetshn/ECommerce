@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class CouponRuleConfiguration : IEntityTypeConfiguration<CouponRule>
+public class CouponRuleConfiguration : IEntityTypeConfiguration<CouponRuleEntity>
 {
-    public void Configure(EntityTypeBuilder<CouponRule> builder)
+    public void Configure(EntityTypeBuilder<CouponRuleEntity> builder)
     {
         // Primary Key
         builder.HasKey(x => new { x.CouponId, x.Rule });

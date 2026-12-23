@@ -86,7 +86,7 @@ public class CouponController : BaseController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(Coupon model, List<int>? ruleTypeIds, List<int>? targetIds)
+    public async Task<IActionResult> Create(CouponEntity model, List<int>? ruleTypeIds, List<int>? targetIds)
     {
         if (!string.IsNullOrWhiteSpace(model.Code))
         {
@@ -121,7 +121,7 @@ public class CouponController : BaseController
 
         int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId);
 
-        var newCoupon = new Coupon
+        var newCoupon = new CouponEntity
         {
             Name = model.Name,
             Code = model.Code,
@@ -145,7 +145,7 @@ public class CouponController : BaseController
          if (ruleTypeIds != null && targetIds != null)
         {
             var couponRules = ruleTypeIds
-                .Zip(targetIds, (typeId, targetId) => new CouponRule
+                .Zip(targetIds, (typeId, targetId) => new CouponRuleEntity
                 {
                     CouponId = newCoupon.Id,
                     CouponTypeId = typeId,
@@ -206,7 +206,7 @@ public class CouponController : BaseController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(Coupon model, List<int>? ruleTypeIds, List<int>? targetIds)
+    public async Task<IActionResult> Edit(CouponEntity model, List<int>? ruleTypeIds, List<int>? targetIds)
     {
         var coupon = await _context.Coupons.FirstOrDefaultAsync(c => c.Id == model.Id);
         if (coupon == null)
@@ -266,7 +266,7 @@ public class CouponController : BaseController
 
         if (ruleTypeIds != null && targetIds != null)
         {
-            var rules = ruleTypeIds.Zip(targetIds, (typeId, targetId) => new CouponRule
+            var rules = ruleTypeIds.Zip(targetIds, (typeId, targetId) => new CouponRuleEntity
             {
                 CouponId = coupon.Id,
                 CouponTypeId = typeId,

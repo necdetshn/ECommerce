@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
+public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImageEntity>
 {
-    public void Configure(EntityTypeBuilder<ProductImage> builder)
+    public void Configure(EntityTypeBuilder<ProductImageEntity> builder)
     {
         // Primary Key
         builder.HasKey(i => new { i.ProductId, i.FileId });

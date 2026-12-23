@@ -1,4 +1,4 @@
-@model List<Role>
+@model List<RoleEntity>
 @{
     ViewData["Title"] = "Roller";
 }
@@ -73,7 +73,7 @@
                                 </td>
                                 <td style="text-align: center;">
                                     @{
-                                        int count = ((List<UserRole>)ViewBag.UserRoles)
+                                        int count = ((List<UserRoleEntity>)ViewBag.UserRoles)
                                             .Count(ur => ur.RoleId == role.Id);
                                     }
                                     <span class="role-count @(count == 0 ? "role-count-empty" : "")">

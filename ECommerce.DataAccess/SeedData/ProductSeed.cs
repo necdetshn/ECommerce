@@ -4,14 +4,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.SeedData;
 
-public class ProductSeed : IEntityTypeConfiguration<Product>
+public class ProductSeed : IEntityTypeConfiguration<ProductEntity>
 {
-    public void Configure(EntityTypeBuilder<Product> builder)
+    public void Configure(EntityTypeBuilder<ProductEntity> builder)
     {
         var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         builder.HasData(
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product01Id,
                 Name = "Kablosuz Bluetooth Kulaklık",
@@ -27,7 +27,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 IsOpportunity = true,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product02Id,
                 Name = "Akıllı Saat Pro Titanyum",
@@ -42,7 +42,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.ElectronicsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product03Id,
                 Name = "27 inç 165Hz Oyuncu Monitörü",
@@ -57,7 +57,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.ElectronicsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product04Id,
                 Name = "Kablosuz Gaming Mouse 16000 DPI",
@@ -72,7 +72,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.ElectronicsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product05Id,
                 Name = "65W GaN Üç Çıkışlı Hızlı Şarj Cihazı",
@@ -87,7 +87,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.ElectronicsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product06Id,
                 Name = "Oversize Pamuklu Basic Tişört",
@@ -103,7 +103,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 IsOpportunity = true,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product07Id,
                 Name = "Slim Fit Esnek Denim Kot Pantolon",
@@ -118,7 +118,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.FashionId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product08Id,
                 Name = "Fermuarlı Kapüşonlu Sweatshirt",
@@ -133,7 +133,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.FashionId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product09Id,
                 Name = "Şişme Kışlık Erkek Montu",
@@ -148,7 +148,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.FashionId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product10Id,
                 Name = "Hakiki Deri Klasik Erkek Kemeri",
@@ -163,7 +163,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.FashionId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product11Id,
                 Name = "20 kg Ayarlanabilir Döküm Dambıl Seti",
@@ -179,7 +179,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 IsOpportunity = true,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product12Id,
                 Name = "Otomatik Kurulum Kamp Çadırı 3 Kişilik",
@@ -194,7 +194,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.SportsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product13Id,
                 Name = "1 Litre Paslanmaz Çelik Vakumlu Termos",
@@ -209,7 +209,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.SportsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product14Id,
                 Name = "Karbon Spin Olta Kamışı 240cm",
@@ -224,7 +224,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.SportsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product15Id,
                 Name = "Su Geçirmez Erkek Trekking Botu",
@@ -239,7 +239,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.SportsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product16Id,
                 Name = "Granit Döküm Wok Tava 28cm",
@@ -255,7 +255,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 IsOpportunity = true,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product17Id,
                 Name = "Borosilikat Cam French Press 600ml",
@@ -270,7 +270,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.HomeId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product18Id,
                 Name = "Çift Kişilik Yıkanmış Pamuk Nevresim Takımı",
@@ -285,7 +285,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.HomeId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product19Id,
                 Name = "Dokunmatik Kısılabilir LED Masa Lambası",
@@ -300,7 +300,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.HomeId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product20Id,
                 Name = "Paslanmaz Çelik Şef Bıçak Seti 5 Parça",
@@ -315,7 +315,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.HomeId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product21Id,
                 Name = "Alüminyumsuz Stick Deodorant 75ml",
@@ -331,7 +331,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 IsOpportunity = true,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product22Id,
                 Name = "Çok Başlıklı Sakal ve Saç Şekillendirici",
@@ -346,7 +346,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.CosmeticsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product23Id,
                 Name = "Güneş Koruyucu Krem SPF 50+ 100ml",
@@ -361,7 +361,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.CosmeticsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product24Id,
                 Name = "Dökülme Karşıtı Kafeinli Şampuan 400ml",
@@ -376,7 +376,7 @@ public class ProductSeed : IEntityTypeConfiguration<Product>
                 CategoryId = SeedIds.CosmeticsId,
                 CreatedAt = createdAt
             },
-            new Product
+            new ProductEntity
             {
                 Id = SeedIds.Product25Id,
                 Name = "Nemlendirici Hyaluronik Asit Yüz Serumu",

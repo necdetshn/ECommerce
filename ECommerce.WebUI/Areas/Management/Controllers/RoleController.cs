@@ -28,7 +28,7 @@ public class RoleController : BaseController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(Role model)
+    public async Task<IActionResult> Create(RoleEntity model)
     {
         var nameExists = await _context.Roles.AnyAsync(u => u.Name == model.Name);
 
@@ -46,7 +46,7 @@ public class RoleController : BaseController
             return View(model);
         }
 
-        var role = new Role
+        var role = new RoleEntity
         {
             Name = model.Name 
         };
@@ -86,7 +86,7 @@ public class RoleController : BaseController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(Role model)
+    public async Task<IActionResult> Edit(RoleEntity model)
     {
         var nameExists = await _context.Roles.AnyAsync(r => r.Name == model.Name && r.Id != model.Id);
 

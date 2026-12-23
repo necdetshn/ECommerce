@@ -1,11 +1,11 @@
-﻿@model List<Order>
+﻿@model List<OrderEntity>
 @{
     ViewData["Title"] = "Siparişlerim";
-    var orders = Model ?? new List<Order>();
-    var allOrderItems = (List<OrderItem>)(ViewBag.OrderItems ?? new List<OrderItem>());
-    var walletUsed = (List<WalletTransaction>)(ViewBag.WalletUsed ?? new List<WalletTransaction>());
+    var orders = Model ?? new List<OrderEntity>();
+    var allOrderItems = (List<OrderItemEntity>)(ViewBag.OrderItems ?? new List<OrderItemEntity>());
+    var walletUsed = (List<WalletTransactionEntity>)(ViewBag.WalletUsed ?? new List<WalletTransactionEntity>());
     var orderStatuHistory = (List<OrderStatuHistory>)(ViewBag.OrderStatuHistory ?? new List<OrderStatuHistory>());
-    var couponUsed = (List<CouponUsage>)(ViewBag.CouponUsage) ?? new List<CouponUsage>();
+    var couponUsed = (List<CouponUsageEntity>)(ViewBag.CouponUsage) ?? new List<CouponUsageEntity>();
 
 }
 

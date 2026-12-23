@@ -97,7 +97,7 @@ public class ProductController : BaseController
                 sellerId = currentUserId;
             }
 
-            var product = new Product
+            var product = new ProductEntity
             {
                 Name = model.Name,
                 Url = url,
@@ -136,7 +136,7 @@ public class ProductController : BaseController
                         await formFile.CopyToAsync(stream);
                     }
 
-                    var fileRecord = new ECommerce.Entities.Concrete.File
+                    var fileRecord = new ECommerce.Entities.Concrete.FileEntity
                     {
                         UserId = product.SellerId,
                         OriginalName = formFile.FileName,
@@ -326,7 +326,7 @@ public class ProductController : BaseController
                         await formFile.CopyToAsync(stream);
                     }
 
-                    var fileRecord = new ECommerce.Entities.Concrete.File
+                    var fileRecord = new ECommerce.Entities.Concrete.FileEntity
                     {
                         UserId = product.SellerId,
                         OriginalName = formFile.FileName,

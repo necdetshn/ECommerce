@@ -1,14 +1,14 @@
-@model List<Cart>
+@model List<CartEntity>
 @{
     ViewData["Title"] = "Ödeme ve Sipariş";
-    var cartItems = Model ?? new List<Cart>();
+    var cartItems = Model ?? new List<CartEntity>();
     var subTotal = ViewBag.SubTotal != null ? Convert.ToDouble(ViewBag.SubTotal) : cartItems.Sum(c => (c.Product?.Price ?? 0) * c.Quantity);
     var shippingCost = ViewBag.ShippingCost != null ? Convert.ToDouble(ViewBag.ShippingCost) : (subTotal >= 500 || subTotal == 0 ? 0.0 : 49.90);
     var grandTotal = subTotal + shippingCost;
     var couponDiscount = ViewBag.CouponDiscount != null ? Convert.ToDouble(ViewBag.CouponDiscount) : 0.0;
     var walletUsed = ViewBag.WalletUsed != null ? Convert.ToDouble(ViewBag.WalletUsed) : 0.0;
     var finalPayable = Math.Max(0.0, grandTotal - couponDiscount - walletUsed);
-    var appliedCoupons = ViewBag.AppliedCoupons as List<Coupon> ?? new List<Coupon>();
+    var appliedCoupons = ViewBag.AppliedCoupons as List<CouponEntity> ?? new List<CouponEntity>();
     var couponIds = ViewBag.CouponIds as string ?? "";
     var selectedPaymentId =  1;
 }

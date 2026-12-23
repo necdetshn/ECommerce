@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Concrete;
 
-public class Coupon : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
+public class CouponEntity : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
     [Required(ErrorMessage = "İndirim Adı Zorunludur.")]
     public string Name { get; set; } = null!;
@@ -29,7 +29,7 @@ public class Coupon : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelet
     public bool IsActive { get; set; } = true;
     public bool IsCombinable { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
@@ -39,5 +39,5 @@ public class Coupon : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelet
     public DateTime? DeletedAt { get; set; }
     public Guid? DeletedByUserId { get; set; }
 
-    public ICollection<CouponRule> CouponRules { get; set; } = [];
+    public ICollection<CouponRuleEntity> CouponRules { get; set; } = [];
 }

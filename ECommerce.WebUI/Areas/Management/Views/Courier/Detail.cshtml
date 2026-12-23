@@ -1,6 +1,6 @@
-@model Order
+@model OrderEntity
 @{
-    var items = ViewBag.Items as List<OrderItem> ?? new List<OrderItem>();
+    var items = ViewBag.Items as List<OrderItemEntity> ?? new List<OrderItemEntity>();
     var histories = ViewBag.Histories as List<OrderStatuHistory> ?? new List<OrderStatuHistory>();
     var orderTotal = items.Sum(x => x.ProductPrice * x.Quantity);
     var sellerNames = items.Select(i => i.Product?.User?.Name).Where(n => !string.IsNullOrEmpty(n)).Distinct().ToList();

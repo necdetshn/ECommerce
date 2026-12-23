@@ -2,8 +2,8 @@
     ViewData["Title"] = "Genel Bakış";
     var isSeller = User.IsInRole("Seller");
     var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-    var recentOrders = ViewBag.recentOrders as List<OrderItem> ?? new List<OrderItem>();
-    var lowStockProducts = ViewBag.lowStockProducts as List<Product> ?? new List<Product>();
+    var recentOrders = ViewBag.recentOrders as List<OrderItemEntity> ?? new List<OrderItemEntity>();
+    var lowStockProducts = ViewBag.lowStockProducts as List<ProductEntity> ?? new List<ProductEntity>();
     double totalRevenue = ViewBag.totalRevenue != null ? (double)ViewBag.totalRevenue : 0;
     int totalOrders = ViewBag.totalOrders != null ? (int)ViewBag.totalOrders : 0;
 }

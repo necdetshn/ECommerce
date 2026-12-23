@@ -147,7 +147,7 @@ public class OrderController : BaseController
                     var refundAmount = Math.Abs(walletUsedTx.Amount);
                     order.User.Wallet += refundAmount;
 
-                    _context.WalletTransactions.Add(new WalletTransaction
+                    _context.WalletTransactions.Add(new WalletTransactionEntity
                     {
                         UserId = order.UserId,
                         OrderId = order.Id,

@@ -1,13 +1,13 @@
-@model List<Order>
+@model List<OrderEntity>
 @{
     ViewData["Title"] = "Gelen Siparişler";
-    var orderItems = ViewBag.OrderItems as List<OrderItem> ?? new List<OrderItem>();
+    var orderItems = ViewBag.OrderItems as List<OrderItemEntity> ?? new List<OrderItemEntity>();
     int totalOrders = ViewBag.TotalOrders ?? 0;
     double totalRevenue = ViewBag.TotalRevenue ?? 0.0;
     int totalQuantity = ViewBag.TotalQuantity ?? 0;
     double avgOrder = ViewBag.AvgOrder ?? 0.0;
-    var couponUsage = ViewBag.couponUsage as List<CouponUsage>;
-    var walletUsage = ViewBag.walletUsage as List<WalletTransaction>;
+    var couponUsage = ViewBag.couponUsage as List<CouponUsageEntity>;
+    var walletUsage = ViewBag.walletUsage as List<WalletTransactionEntity>;
 }
 
 <div class="stat-grid">

@@ -25,7 +25,7 @@ public class ProductCreateModel
     public bool IsHome { get; set; }
     public bool IsOpportunity { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 
     public Guid? CategoryId { get; set; }

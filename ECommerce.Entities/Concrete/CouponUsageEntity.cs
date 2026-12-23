@@ -2,20 +2,20 @@ using ECommerce.Entities.Base;
 
 namespace ECommerce.Entities.Concrete;
 
-public class CouponUsage : BaseEntity<long>, ICreationAudit, IUpdateAudit, ISoftDelete
+public class CouponUsageEntity : BaseEntity<long>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
     public Guid UserId { get; set; }
-    public User User { get; set; } = null!;
+    public UserEntity User { get; set; } = null!;
 
     public Guid CouponId { get; set; }
-    public Coupon Coupon { get; set; } = null!;
+    public CouponEntity Coupon { get; set; } = null!;
 
     public int OrderId { get; set; }
-    public Order Order { get; set; } = null!;
+    public OrderEntity Order { get; set; } = null!;
 
     public decimal DiscountAmount { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

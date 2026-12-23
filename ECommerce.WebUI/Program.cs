@@ -1,9 +1,12 @@
 using ECommerce.DataAccess.Context;
+using ECommerce.DataAccess.Interceptors;
+using ECommerce.DataAccess.Interfaces;
 using ECommerce.Integrations.Email.Smtp;
-using ECommerce.WebUI.Middlewares;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using ECommerce.Integrations.Payments.Iyzico;
+using ECommerce.WebUI.Middlewares;
+using ECommerce.WebUI.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,11 +31,23 @@ builder.Services.AddSession(options =>
 // Singleton => proje boyunca sadece bir kez nesne üretilir hep o kullanılır 
 // builder.Services.AddScoped<ProductService>();
 
-builder.Services.AddDbContext<DataContext>(options =>
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+builder.Services.AddScoped<AuditInterceptor>();
+builder.Services.AddScoped<SoftDeleteInterceptor>();
+
+builder.Services.AddDbContext<DataContext>((services, options) =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     // options.UseSqlite(connectionString);
     options.UseSqlServer(connectionString);
+
+    var auditInterceptor = services.GetRequiredService<AuditInterceptor>();
+    var softDeleteInterceptor = services.GetRequiredService<SoftDeleteInterceptor>();
+
+    options.AddInterceptors(auditInterceptor, softDeleteInterceptor);
 });
 
 // Email Servis

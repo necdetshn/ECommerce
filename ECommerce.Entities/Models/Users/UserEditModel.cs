@@ -27,7 +27,7 @@ public class UserEditModel
     [Range(0, 100000000, ErrorMessage = "{0} 0'dan küçük olamaz.")]
     public decimal Wallet { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

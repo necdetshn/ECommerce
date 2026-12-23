@@ -3,15 +3,16 @@ using ECommerce.Entities.Enums;
 
 namespace ECommerce.Entities.Concrete;
 
-public class UserToken : BaseEntity<long>
+public class UserTokenEntity : BaseEntity<long>, ICreationAudit
 {
     public Guid UserId { get; set; }
-    public User User { get; set; } = null!;
+    public UserEntity User { get; set; } = null!;
 
     public UserTokenType TokenType { get; set; }
     public string TokenHash { get; set; } = null!;
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; }
+    public Guid? CreatedByUserId { get; set; }
     public DateTime ExpiresAt { get; set; }
     public DateTime? UsedAt { get; set; }
     public DateTime? RevokedAt { get; set; }

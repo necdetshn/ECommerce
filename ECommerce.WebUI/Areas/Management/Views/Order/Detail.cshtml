@@ -1,11 +1,11 @@
 @using Org.BouncyCastle.Crypto.Paddings
-@model Order
+@model OrderEntity
 @{
-    var items = ViewBag.Items as List<OrderItem> ?? new List<OrderItem>();
+    var items = ViewBag.Items as List<OrderItemEntity> ?? new List<OrderItemEntity>();
     var histories = ViewBag.Histories as List<OrderStatuHistory> ?? new List<OrderStatuHistory>();
-    var couponUsage = ViewBag.couponUsage as List<CouponUsage> ?? new List<CouponUsage>();
+    var couponUsage = ViewBag.couponUsage as List<CouponUsageEntity> ?? new List<CouponUsageEntity>();
     var couponUsedAmout = couponUsage.Sum(s => s.DiscountAmount);
-    var walletUsage = ViewBag.walletUsage as List<WalletTransaction> ?? new List<WalletTransaction>();
+    var walletUsage = ViewBag.walletUsage as List<WalletTransactionEntity> ?? new List<WalletTransactionEntity>();
     var walletUsageAmout = -walletUsage.Sum(s => s.Amount);
     var orderTotal = (decimal)items.Sum(x => x.ProductPrice * x.Quantity);
     var shippingCost = orderTotal >= 500 ? 0 : 49.90m;

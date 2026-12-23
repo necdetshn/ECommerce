@@ -1,7 +1,7 @@
-@model List<Coupon>
+@model List<CouponEntity>
 @{
     ViewData["Title"] = "Kuponlar";
-    var coupons = Model ?? new List<Coupon>();
+    var coupons = Model ?? new List<CouponEntity>();
     var totalCoupons = coupons.Count;
     var activeCoupons = coupons.Count(c => c.StartDate <= DateTime.Now && (!c.EndDate.HasValue || c.EndDate.Value >= DateTime.Now) && ( c.Quantity==null || c.Quantity > 0));
 }

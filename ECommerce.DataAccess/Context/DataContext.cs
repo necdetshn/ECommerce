@@ -1,6 +1,5 @@
 using ECommerce.Entities.Concrete;
 using Microsoft.EntityFrameworkCore;
-using File = ECommerce.Entities.Concrete.File;
 
 namespace ECommerce.DataAccess.Context;
 
@@ -8,25 +7,25 @@ public class DataContext : DbContext
 {
     public DataContext(DbContextOptions<DataContext> options) : base(options){}
 
-    public DbSet<Cart> Carts { get; set; }
-    public DbSet<Category> Categories { get; set; }
-    public DbSet<Coupon> Coupons { get; set; }
-    public DbSet<CouponHistory> CouponHistories { get; set; }
-    public DbSet<CouponRule> CouponRules { get; set; }
-    public DbSet<CouponUsage> CouponUsages { get; set; }
-    public DbSet<Favorite> Favorites { get; set; }
-    public DbSet<File> Files { get; set; }
-    public DbSet<Order> Orders { get; set; }
-    public DbSet<OrderItem> OrderItems { get; set; }
-    public DbSet<OrderStatusHistory> OrderStatusHistories { get; set; }
-    public DbSet<Product> Products { get; set; }
-    public DbSet<ProductHistory> ProductHistories { get; set; }
-    public DbSet<ProductImage> ProductImages { get; set; }
-    public DbSet<Role> Roles { get; set; }
-    public DbSet<User> Users { get; set; }
-    public DbSet<UserRole> UserRoles { get; set; }
-    public DbSet<UserToken> UserTokens { get; set; }
-    public DbSet<WalletTransaction> WalletTransactions { get; set; }
+    public DbSet<CartEntity> Carts { get; set; }
+    public DbSet<CategoryEntity> Categories { get; set; }
+    public DbSet<CouponEntity> Coupons { get; set; }
+    public DbSet<CouponHistoryEntity> CouponHistories { get; set; }
+    public DbSet<CouponRuleEntity> CouponRules { get; set; }
+    public DbSet<CouponUsageEntity> CouponUsages { get; set; }
+    public DbSet<FavoriteEntity> Favorites { get; set; }
+    public DbSet<FileEntity> Files { get; set; }
+    public DbSet<OrderEntity> Orders { get; set; }
+    public DbSet<OrderItemEntity> OrderItems { get; set; }
+    public DbSet<OrderStatusHistoryEntity> OrderStatusHistories { get; set; }
+    public DbSet<ProductEntity> Products { get; set; }
+    public DbSet<ProductHistoryEntity> ProductHistories { get; set; }
+    public DbSet<ProductImageEntity> ProductImages { get; set; }
+    public DbSet<RoleEntity> Roles { get; set; }
+    public DbSet<UserEntity> Users { get; set; }
+    public DbSet<UserRoleEntity> UserRoles { get; set; }
+    public DbSet<UserTokenEntity> UserTokens { get; set; }
+    public DbSet<WalletTransactionEntity> WalletTransactions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,4 +1,4 @@
-@model User
+@model UserEntity
 @{
     ViewData["Title"] = "Kullanıcı Düzenle";
 }
@@ -60,7 +60,7 @@
                         @if (ViewBag.Roles != null)
                         {
                             var currentRoleIds = (List<int>?)ViewBag.CurrentRoleIds ?? new List<int>();
-                            foreach (var role in (IEnumerable<ECommerce.Entities.Concrete.Role>)ViewBag.Roles)
+                            foreach (var role in (IEnumerable<ECommerce.Entities.Concrete.RoleEntity>)ViewBag.Roles)
                             {
                                 <label class="form-check" style="margin-right: 0;">
                                     <input type="checkbox" name="roleIds" value="@role.Id" @(currentRoleIds.Contains(role.Id) ? "checked" : "") />

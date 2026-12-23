@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>
+public class FavoriteConfiguration : IEntityTypeConfiguration<FavoriteEntity>
 {
-    public void Configure(EntityTypeBuilder<Favorite> builder)
+    public void Configure(EntityTypeBuilder<FavoriteEntity> builder)
     {
         builder.ConfigureSoftDelete();
 

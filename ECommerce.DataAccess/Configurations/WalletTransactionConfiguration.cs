@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class WalletTransactionConfiguration : IEntityTypeConfiguration<WalletTransaction>
+public class WalletTransactionConfiguration : IEntityTypeConfiguration<WalletTransactionEntity>
 {
-    public void Configure(EntityTypeBuilder<WalletTransaction> builder)
+    public void Configure(EntityTypeBuilder<WalletTransactionEntity> builder)
     {
         // Relationships
         builder.ConfigureReference(w => w.User, w => w.UserId);

@@ -1,7 +1,7 @@
-@model Coupon
+@model CouponEntity
 @{
     ViewData["Title"] = "Kupon Düzenle";
-    var existingRules = (List<CouponRule>)(ViewBag.ExistingRules ?? new List<CouponRule>());
+    var existingRules = (List<CouponRuleEntity>)(ViewBag.ExistingRules ?? new List<CouponRuleEntity>());
 }
 
 <div class="admin-card">

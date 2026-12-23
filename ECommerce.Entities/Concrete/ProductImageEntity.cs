@@ -2,11 +2,11 @@
 
 namespace ECommerce.Entities.Concrete;
 
-public class ProductImage : IEntity
+public class ProductImageEntity : IEntity
 {
     public Guid ProductId { get; set; }
-    public Product Product { get; set; } = null!;
+    public ProductEntity Product { get; set; } = null!;
 
     public Guid FileId { get; set; }
-    public File File { get; set; } = null!;
+    public FileEntity File { get; set; } = null!;
 }

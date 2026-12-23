@@ -20,11 +20,11 @@ public class CartController : BaseController
     }
 
     [HttpGet]
-    public List<Coupon> GetMyCoupons()
+    public List<CouponEntity> GetMyCoupons()
     {
         if (User.Identity?.IsAuthenticated != true)
         {
-            return new List<Coupon>();
+            return new List<CouponEntity>();
         }
 
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -167,7 +167,7 @@ public class CartController : BaseController
         return JsonSerializer.Deserialize<List<SessionCart>>(cartJson) ?? new List<SessionCart>();
     }
 
-    private string SaveSessionCart(Product product, int quantity = 1)
+    private string SaveSessionCart(ProductEntity product, int quantity = 1)
     {
         if (product.Stock <= 0)
         {
@@ -233,7 +233,7 @@ public class CartController : BaseController
         {
             var sessionCart = GetSessionCart();
 
-            var cart = sessionCart.Select(s => new Cart
+            var cart = sessionCart.Select(s => new CartEntity
             {
                 ProductId = s.ProductId,
                 Quantity = s.Quantity,
@@ -288,7 +288,7 @@ public class CartController : BaseController
                     });
                 }
 
-                _context.Carts.Add(new Cart
+                _context.Carts.Add(new CartEntity
                 {
                     UserId = userId,
                     ProductId = productId,
@@ -467,7 +467,7 @@ public class CartController : BaseController
                         });
                     }
 
-                    _context.Carts.Add(new Cart
+                    _context.Carts.Add(new CartEntity
                     {
                         UserId = userId,
                         ProductId = productId,
@@ -657,7 +657,7 @@ public class CartController : BaseController
         var shippingCost = (subTotal >= 500 || subTotal == 0) ? 0m : 49.90m;
         var grandTotal = subTotal + shippingCost;
 
-        var appliedCoupons = new List<Coupon>();
+        var appliedCoupons = new List<CouponEntity>();
         decimal couponDiscount = 0;
 
         if (!string.IsNullOrWhiteSpace(couponIds))
@@ -706,7 +706,7 @@ public class CartController : BaseController
         int paymentMethodId,
         string? walletUsed,
         string? couponIds,
-        [FromForm, Bind("CardNumber,CardHolder,CardExpire,CardCvv,Use3DSecure")] SavedCard card)
+        [FromForm, Bind("CardNumber,CardHolder,CardExpire,CardCvv,Use3DSecure")] SavedCardEntity card)
     {
         if (User.Identity?.IsAuthenticated != true)
         {
@@ -742,7 +742,7 @@ public class CartController : BaseController
         var shippingCost = (subTotal >= 500 || subTotal == 0) ? 0m : 49.90m;
         var grandTotal = subTotal + shippingCost;
 
-        var appliedCouponsList = new List<(Coupon Coupon, decimal Discount)>();
+        var appliedCouponsList = new List<(CouponEntity Coupon, decimal Discount)>();
         decimal totalCouponDiscount = 0;
 
         if (!string.IsNullOrWhiteSpace(couponIds))
@@ -845,7 +845,7 @@ public class CartController : BaseController
 
         user!.Wallet -= usedWalletAmount;
 
-        var order = new Order
+        var order = new OrderEntity
         {
             UserId = userId,
             PaymentMethodId = paymentMethodId,
@@ -859,7 +859,7 @@ public class CartController : BaseController
 
         if(paymentMethodId == 1)
         {
-            var cardInformation = new SavedCard
+            var cardInformation = new SavedCardEntity
             {
                 CardNumber = card.CardNumber,
                 CardHolder = card.CardHolder,
@@ -882,7 +882,7 @@ public class CartController : BaseController
 
         foreach (var item in cartItems)
         {
-            var orderItem = new OrderItem
+            var orderItem = new OrderItemEntity
             {
                 OrderId = order.Id,
                 ProductId = item.ProductId,
@@ -900,7 +900,7 @@ public class CartController : BaseController
 
         if (usedWalletAmount > 0)
         {
-            var walletTransaction = new WalletTransaction
+            var walletTransaction = new WalletTransactionEntity
             {
                 UserId = userId,
                 OrderId = order.Id,
@@ -912,7 +912,7 @@ public class CartController : BaseController
 
         foreach (var (coupon, discount) in appliedCouponsList)
         {
-            var couponUsage = new CouponUsage
+            var couponUsage = new CouponUsageEntity
             {
                 CouponId = coupon.Id,
                 UserId = userId,

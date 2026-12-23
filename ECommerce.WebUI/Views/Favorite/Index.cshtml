@@ -1,7 +1,7 @@
-@model IEnumerable<Favorite>
+@model IEnumerable<FavoriteEntity>
 @{
     ViewData["Title"] = "Favorilerim";
-    var items = Model?.ToList() ?? new List<Favorite>();
+    var items = Model?.ToList() ?? new List<FavoriteEntity>();
     var totalCount = items.Count;
 }
 

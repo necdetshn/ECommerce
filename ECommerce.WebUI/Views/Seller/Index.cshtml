@@ -1,11 +1,11 @@
-@model List<Product>
+@model List<ProductEntity>
 @{
     var seller = ViewBag.Seller as User;
     var sellerName = seller?.Name ?? ViewBag.SellerName as string ?? "Mağaza";
 
     ViewData["Title"] = $"{sellerName} - Mağaza Vitrini";
 
-    var products = Model ?? new List<Product>();
+    var products = Model ?? new List<ProductEntity>();
 
     // Mağazanın ürünlerinin bulunduğu kategoriler ve adetleri
     var sellerCategories = products

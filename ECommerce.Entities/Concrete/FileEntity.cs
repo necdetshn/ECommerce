@@ -2,10 +2,10 @@ using ECommerce.Entities.Base;
 
 namespace ECommerce.Entities.Concrete;
 
-public class File : BaseEntity<Guid>, ICreationAudit, ISoftDelete
+public class FileEntity : BaseEntity<Guid>, ICreationAudit, ISoftDelete
 {
     public Guid UserId { get; set; }
-    public User User { get; set; } = null!;
+    public UserEntity User { get; set; } = null!;
 
     public string OriginalName  { get; set; } = null!;
     public string FileName { get; set; } = null!;
@@ -16,7 +16,7 @@ public class File : BaseEntity<Guid>, ICreationAudit, ISoftDelete
     public long FileSize { get; set; }
     
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }
 
     public bool IsDeleted { get; set; }

@@ -83,7 +83,7 @@ public class FavoriteController : BaseController
         {
             var sessionFavorite = GetSessionFavorite();
 
-            var favorite = sessionFavorite.Select(s => new Favorite
+            var favorite = sessionFavorite.Select(s => new FavoriteEntity
             {
                 ProductId = s.ProductId,
                 Product = _context.Products.Include(p => p.Category).FirstOrDefault(p => p.Id == s.ProductId)
@@ -111,7 +111,7 @@ public class FavoriteController : BaseController
 
             if (favoriteItem == null)
             {
-                _context.Favorites.Add(new Favorite
+                _context.Favorites.Add(new FavoriteEntity
                 {
                     UserId = userId,
                     ProductId = productId

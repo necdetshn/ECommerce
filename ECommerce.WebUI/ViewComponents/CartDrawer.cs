@@ -45,7 +45,7 @@ public class CartDrawer : ViewComponent
             var sessionCart = GetSessionCart();
 
             var cart = sessionCart
-                .Select(s => new Cart
+                .Select(s => new CartEntity
                     {
                         ProductId = s.ProductId,
                         Quantity = s.Quantity,

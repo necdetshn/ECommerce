@@ -4,14 +4,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.SeedData;
 
-public class UserSeed : IEntityTypeConfiguration<User>
+public class UserSeed : IEntityTypeConfiguration<UserEntity>
 {
-    public void Configure(EntityTypeBuilder<User> builder)
+    public void Configure(EntityTypeBuilder<UserEntity> builder)
     {
         var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         builder.HasData(
-            new User
+            new UserEntity
             {
                 Id = SeedIds.AdminId,
                 Name = "admin",
@@ -21,7 +21,7 @@ public class UserSeed : IEntityTypeConfiguration<User>
                 IsWelcomeEmailSent = true,
                 CreatedAt = createdAt
             },
-            new User
+            new UserEntity
             {
                 Id = SeedIds.Seller1Id,
                 Name = "seller1",
@@ -31,7 +31,7 @@ public class UserSeed : IEntityTypeConfiguration<User>
                 IsWelcomeEmailSent = true,
                 CreatedAt = createdAt
             },
-            new User
+            new UserEntity
             {
                 Id = SeedIds.Seller2Id,
                 Name = "seller2",

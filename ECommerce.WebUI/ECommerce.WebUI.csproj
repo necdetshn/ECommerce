@@ -4,7 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>ECommerce</RootNamespace>
     <UserSecretsId>ECommerce-7bb51f95-5223-4914-963f-d01e49354d29</UserSecretsId>
     <PublishDir>D:\Yazılım\asp.net\Publish\ECommerce</PublishDir>
   </PropertyGroup>
@@ -20,7 +19,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ECommerce.Business\ECommerce.Business.csproj" />
-    <ProjectReference Include="..\ECommerce.Integrations\ECommerce.Integrations.csproj" />
   </ItemGroup>
 
   <ItemGroup>

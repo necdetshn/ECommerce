@@ -64,7 +64,7 @@ public class CategoryController : BaseController
 
             int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId);
             var isAdmin= User.IsInRole("Admin");
-            var category = new Category
+            var category = new CategoryEntity
             {
                 Name = model.Name,
                 ClassName = model.ClassName,

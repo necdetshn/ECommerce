@@ -1,5 +1,5 @@
 @using System.Security.Claims
-@model List<Category>
+@model List<CategoryEntity>
 @{
     ViewData["Title"] = "Kategoriler";
     int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId);

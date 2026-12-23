@@ -2,13 +2,12 @@
 using ECommerce.Entities.Concrete;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using File = ECommerce.Entities.Concrete.File;
 
 namespace ECommerce.DataAccess.Configurations;
 
-public class FileConfiguration : IEntityTypeConfiguration<File>
+public class FileConfiguration : IEntityTypeConfiguration<FileEntity>
 {
-    public void Configure(EntityTypeBuilder<File> builder)
+    public void Configure(EntityTypeBuilder<FileEntity> builder)
     {
         builder.ConfigureSoftDelete();
         

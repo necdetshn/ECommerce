@@ -4,16 +4,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ECommerce.DataAccess.SeedData;
 
-public class RoleSeed : IEntityTypeConfiguration<Role>
+public class RoleSeed : IEntityTypeConfiguration<RoleEntity>
 {
-    public void Configure(EntityTypeBuilder<Role> builder)
+    public void Configure(EntityTypeBuilder<RoleEntity> builder)
     {
         var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         builder.HasData(
-            new Role { Id = 1, Name = "Admin", CreatedAt = createdAt },
-            new Role { Id = 2, Name = "Seller", CreatedAt = createdAt },
-            new Role { Id = 3, Name = "Customer", CreatedAt = createdAt },
-            new Role { Id = 4, Name = "Courier", CreatedAt = createdAt });
+            new RoleEntity { Id = 1, Name = "Admin", CreatedAt = createdAt },
+            new RoleEntity { Id = 2, Name = "Seller", CreatedAt = createdAt },
+            new RoleEntity { Id = 3, Name = "Customer", CreatedAt = createdAt },
+            new RoleEntity { Id = 4, Name = "Courier", CreatedAt = createdAt });
     }
 }
