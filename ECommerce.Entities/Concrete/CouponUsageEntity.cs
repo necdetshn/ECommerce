@@ -1,4 +1,5 @@
 using ECommerce.Entities.Base;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Entities.Concrete;
 
@@ -13,6 +14,7 @@ public class CouponUsageEntity : BaseEntity<long>, ICreationAudit, IUpdateAudit,
     public int OrderId { get; set; }
     public OrderEntity Order { get; set; } = null!;
 
+    [Precision(18, 2)]
     public decimal DiscountAmount { get; set; }
 
     public DateTime CreatedAt { get; set; } 

@@ -1,5 +1,6 @@
 using ECommerce.Entities.Base;
 using ECommerce.Entities.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Entities.Concrete;
 
@@ -8,9 +9,16 @@ public class OrderEntity : BaseEntity<int>, ICreationAudit, ISoftDelete
     public Guid UserId { get; set; }
     public UserEntity User { get; set; } = null!;
 
+    [Precision(18, 2)]
     public decimal SubTotal { get; set; }
+
+    [Precision(18, 2)]
     public decimal DiscountAmount { get; set; }
+
+    [Precision(18, 2)]
     public decimal ShippingAmount { get; set; }
+
+    [Precision(18, 2)]
     public decimal TotalAmount { get; set; }
 
     public PaymentMethod Method { get; set; }

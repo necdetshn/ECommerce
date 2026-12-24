@@ -1,7 +1,9 @@
 using ECommerce.Entities.Base;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Entities.Concrete;
 
+[PrimaryKey(nameof(UserId), nameof(ProductId))]
 public class FavoriteEntity : IEntity, ICreationAudit, ISoftDelete
 {
     public Guid UserId { get; set; }

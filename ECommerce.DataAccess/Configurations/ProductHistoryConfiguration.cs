@@ -1,4 +1,3 @@
-using ECommerce.DataAccess.Extensions;
 using ECommerce.Entities.Concrete;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -11,9 +10,5 @@ public class ProductHistoryConfiguration : IEntityTypeConfiguration<ProductHisto
     {
         // Indexes
         builder.HasIndex(h => new { h.ProductId, h.CreatedAt });
-
-        // Relationships
-        builder.ConfigureReference(h => h.Product, h => h.ProductId);
-        builder.ConfigureReference(h => h.CreatedByUser, h => h.CreatedByUserId);
     }
 }

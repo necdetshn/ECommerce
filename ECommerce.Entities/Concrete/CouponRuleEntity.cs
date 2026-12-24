@@ -1,8 +1,10 @@
 using ECommerce.Entities.Base;
 using ECommerce.Entities.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Entities.Concrete;
 
+[PrimaryKey(nameof(CouponId), nameof(Rule))]
 public class CouponRuleEntity : IEntity
 {
     public Guid CouponId { get; set; }

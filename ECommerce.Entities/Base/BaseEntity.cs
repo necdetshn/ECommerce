@@ -1,6 +1,9 @@
-﻿namespace ECommerce.Entities.Base;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ECommerce.Entities.Base;
 
 public abstract class BaseEntity<T> : IEntity
 {
-    public T Id { get; set; }
+    [Key]
+    public T Id { get; set; } = default!;
 }

@@ -11,6 +11,11 @@ public class CouponConfiguration : IEntityTypeConfiguration<CouponEntity>
     {
         builder.ConfigureSoftDelete();
         
+        // Properties
+        builder.Property(c => c.IsReuse).HasDefaultValue(false);
+        builder.Property(c => c.IsActive).HasDefaultValue(true);
+        builder.Property(c => c.IsCombinable).HasDefaultValue(false);
+
         // Indexes
         builder.HasUniqueIndex(c => c.Name);
         builder.HasUniqueIndex(c => c.Code);
@@ -22,17 +27,5 @@ public class CouponConfiguration : IEntityTypeConfiguration<CouponEntity>
         builder.ConfigureCheckConstraint("CK_Coupons_DateRange", "[EndDate] >= [StartDate]");
         builder.ConfigureCheckConstraint("CK_Coupons_Percentage", "[DiscountType] <> 1 OR [DiscountValue] <= 100");
         builder.ConfigureCheckConstraint("CK_Coupons_DiscountType", "[DiscountType] IN (1, 2)");
-
-        // Properties
-        builder.Property(c => c.Name).HasMaxLength(150);
-        builder.Property(c => c.Code).HasMaxLength(50);
-        builder.HasDefaultFalse(c => c.IsReuse);
-        builder.HasMoneyPrecision(c => c.MinimumOrderAmount);
-        builder.HasMoneyPrecision(c => c.DiscountValue);
-        builder.HasDefaultTrue(c => c.IsActive);
-        builder.HasDefaultFalse(c => c.IsCombinable);
-
-        // Relationships
-        builder.ConfigureCollection(c => c.CouponRules, c => c.Coupon, c => c.CouponId);
     }
 }

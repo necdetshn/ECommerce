@@ -1,12 +1,20 @@
 using ECommerce.Entities.Base;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Concrete;
 
 public class UserEntity : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
+    [MaxLength(50)]
     public string Name { get; set; } = null!;
+
+    [MaxLength(254)]
     public string Email { get; set; } = null!;
+
     public string PasswordHash { get; set; } = null!;
+
+    [Precision(18, 2)]
     public decimal Wallet { get; set; }
 
     public DateTime CreatedAt { get; set; } 

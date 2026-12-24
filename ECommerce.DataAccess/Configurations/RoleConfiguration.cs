@@ -9,8 +9,7 @@ public class RoleConfiguration : IEntityTypeConfiguration<RoleEntity>
 {
     public void Configure(EntityTypeBuilder<RoleEntity> builder)
     {
-        // Properties
-        builder.Property(r => r.Name).HasMaxLength(50);
+        builder.ConfigureSoftDelete();
 
         // Indexes
         builder.HasUniqueIndex(r => r.Name);

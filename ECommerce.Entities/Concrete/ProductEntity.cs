@@ -1,12 +1,20 @@
 using ECommerce.Entities.Base;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Concrete;
 
 public class ProductEntity : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
+    [MaxLength(200)]
     public string Name { get; set; } = null!;
+
+    [MaxLength(100)]
     public string Url { get; set; } = null!;
+
+    [Precision(18, 2)]
     public decimal Price { get; set; }
+
     public int Stock { get; set; } 
     public string? Description { get; set; }
 

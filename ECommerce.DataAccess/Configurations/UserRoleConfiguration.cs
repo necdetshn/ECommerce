@@ -10,8 +10,5 @@ public class UserRoleConfiguration : IEntityTypeConfiguration<UserRoleEntity>
     public void Configure(EntityTypeBuilder<UserRoleEntity> builder)
     {
         builder.ConfigureSoftDelete();
-        
-        // Primary Key
-        builder.HasKey(x => new { x.UserId, x.RoleId });
     }
 }

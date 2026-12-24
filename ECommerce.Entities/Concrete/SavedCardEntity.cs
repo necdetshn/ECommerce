@@ -5,6 +5,7 @@ namespace ECommerce.Entities.Concrete;
 
 public class SavedCardEntity : IEntity, ICreationAudit
 {
+    [Key]
     [Required]
     [RegularExpression(@"[0-9]{16}")]
     public string? CardNumber { get; set; }

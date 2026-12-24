@@ -16,15 +16,12 @@ public class UserConfiguration : IEntityTypeConfiguration<UserEntity>
         builder.HasUniqueIndex(u => u.Email);
 
         // Properties
-        builder.Property(u => u.Name).HasMaxLength(50);
-        builder.Property(u => u.Email).HasMaxLength(254);
-        builder.HasMoneyPrecision(u => u.Wallet);
         builder.Property(u => u.Wallet).HasDefaultValue(0m);
+        builder.Property(u => u.IsEmailConfirmed).HasDefaultValue(false);
+        builder.Property(u => u.IsWelcomeEmailSent).HasDefaultValue(false);
 
         // Check Constraints
         builder.ConfigureCheckConstraint("CK_Users_Wallet", "[Wallet] >= 0");
-        // Relationships
-        builder.ConfigureCollection(u => u.Tokens, t => t.User, t => t.UserId);
 
         // Many-to-Many
         builder.HasMany(u => u.Roles)
@@ -32,12 +29,10 @@ public class UserConfiguration : IEntityTypeConfiguration<UserEntity>
             .UsingEntity<UserRoleEntity>(
                 link => link.HasOne(ur => ur.Role)
                     .WithMany(r => r.UserRoles)
-                    .HasForeignKey(ur => ur.RoleId)
-                    .OnDelete(DeleteBehavior.NoAction),
+                    .HasForeignKey(ur => ur.RoleId),
 
                 link => link.HasOne(ur => ur.User)
                     .WithMany(u => u.UserRoles)
-                    .HasForeignKey(ur => ur.UserId)
-                    .OnDelete(DeleteBehavior.NoAction));
+                    .HasForeignKey(ur => ur.UserId));
     }
 }

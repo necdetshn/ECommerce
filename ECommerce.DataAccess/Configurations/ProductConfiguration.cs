@@ -12,9 +12,9 @@ public class ProductConfiguration : IEntityTypeConfiguration<ProductEntity>
         builder.ConfigureSoftDelete();
 
         // Properties
-        builder.Property(p => p.Name).HasMaxLength(200);
-        builder.Property(p => p.Url).HasMaxLength(100);
-        builder.HasMoneyPrecision(p => p.Price);
+        builder.Property(p => p.IsActive).HasDefaultValue(false);
+        builder.Property(p => p.IsOnHomePage).HasDefaultValue(false);
+        builder.Property(p => p.IsOpportunity).HasDefaultValue(false);
 
         // Indexes
         builder.HasUniqueIndex(p => p.Url);
@@ -22,13 +22,5 @@ public class ProductConfiguration : IEntityTypeConfiguration<ProductEntity>
         // Check Constraints
         builder.ConfigureCheckConstraint("CK_Products_Stock", "[Stock] >= 0");
         builder.ConfigureCheckConstraint("CK_Products_Price", "[Price] >= 0.01");
-       
-        // Relationships
-        builder.ConfigureReference(p => p.Seller, p => p.SellerId);
-        builder.ConfigureReference(p => p.CreatedByUser, p => p.CreatedByUserId);
-        builder.ConfigureReference(p => p.UpdatedByUser, p => p.UpdatedByUserId);
-        builder.ConfigureReference(p => p.DeletedByUser, p => p.DeletedByUserId);
-        builder.ConfigureReference(p => p.CoverImage, p => p.CoverImageId);
-        builder.ConfigureCollection(p => p.Images, i => i.Product, i => i.ProductId);
     }
 }

@@ -22,6 +22,7 @@ public class DataContext : DbContext
     public DbSet<ProductHistoryEntity> ProductHistories { get; set; }
     public DbSet<ProductImageEntity> ProductImages { get; set; }
     public DbSet<RoleEntity> Roles { get; set; }
+    public DbSet<SavedCardEntity> SavedCards { get; set; }
     public DbSet<UserEntity> Users { get; set; }
     public DbSet<UserRoleEntity> UserRoles { get; set; }
     public DbSet<UserTokenEntity> UserTokens { get; set; }
@@ -32,5 +33,15 @@ public class DataContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DataContext).Assembly);
+
+        // Delete Behavior
+        var foreignKeys = modelBuilder.Model
+            .GetEntityTypes()
+            .SelectMany(e => e.GetForeignKeys());
+
+        foreach (var foreignKey in foreignKeys)
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
+        }
     }
 }

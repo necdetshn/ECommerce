@@ -8,6 +8,7 @@ public class RoleEntity : BaseEntity<int>, ICreationAudit, ISoftDelete
     [Display(Name = "Rol Adı")]
     [Required(ErrorMessage = "{0} boş bırakılamaz")]
     [RegularExpression(@"^[a-zA-Z0-9çÇğĞıİöÖşŞüÜ]+$", ErrorMessage = "{0} sadece harf ve rakamlardan oluşabilir. Boşluk ve özel karakter kullanılamaz.")]    
+    [MaxLength(50)]
     public string Name { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; } 

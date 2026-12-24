@@ -8,7 +8,7 @@ public class SavedCardConfiguration : IEntityTypeConfiguration<SavedCardEntity>
 {
     public void Configure(EntityTypeBuilder<SavedCardEntity> builder)
     {
-        builder.ToTable("SavedCard");
-        builder.HasKey(c => new { c.CardNumber });
+        // Properties
+        builder.Property(c => c.Use3DSecure).HasDefaultValue(false);
     }
 }
