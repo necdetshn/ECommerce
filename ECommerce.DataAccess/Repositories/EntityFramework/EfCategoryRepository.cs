@@ -28,4 +28,13 @@ public class EfCategoryRepository : EfRepository<CategoryEntity>, ICategoryRepos
             })
             .ToListAsync(cancellationToken);
     }
+
+    public Task<CategoryEntity?> GetIncludingDeletedAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        return base.GetIncludingDeletedAsync(
+            x => x.Id == id,
+            cancellationToken);
+    }
 }

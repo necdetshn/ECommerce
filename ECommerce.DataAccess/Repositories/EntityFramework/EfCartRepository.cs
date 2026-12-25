@@ -8,7 +8,7 @@ namespace ECommerce.DataAccess.Repositories.EntityFramework;
 
 public class EfCartRepository : EfRepository<CartEntity>, ICartRepository
 {
-    public EfCartRepository(DataContext context) : base(context){}
+    public EfCartRepository(DataContext context) : base(context) { }
 
     public async Task<IReadOnlyList<CartListModel>> GetCartListAsync(
         Guid userId,
@@ -32,19 +32,20 @@ public class EfCartRepository : EfRepository<CartEntity>, ICartRepository
             })
             .ToListAsync(cancellationToken);
     }
+
     public async Task<CartEntity?> GetIncludingDeletedAsync(
-        Guid userId, 
-        Guid productId, 
+        Guid userId,
+        Guid productId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbSet
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId, cancellationToken);
+        return await base.GetIncludingDeletedAsync(
+            c => c.UserId == userId && c.ProductId == productId,
+            cancellationToken);
     }
 
     public async Task ClearCartAsync(
-    Guid userId,
-    CancellationToken cancellationToken = default)
+        Guid userId,
+        CancellationToken cancellationToken = default)
     {
         var cartItems = await _dbSet
             .Where(c => c.UserId == userId)

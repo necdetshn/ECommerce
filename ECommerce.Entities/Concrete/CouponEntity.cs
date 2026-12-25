@@ -7,14 +7,9 @@ namespace ECommerce.Entities.Concrete;
 
 public class CouponEntity : BaseEntity<Guid>, ICreationAudit, IUpdateAudit, ISoftDelete
 {
-    [Required(ErrorMessage = "İndirim Adı Zorunludur.")]
     [MaxLength(150)]
     public string Name { get; set; } = null!;
 
-    [RegularExpression(@"^[a-zA-Z0-9çÇğĞıİöÖşŞüÜ]+$",
-        ErrorMessage = "Sadece harfler ve rakamlar kullanılabilir.")]
-    [Required(
-        ErrorMessage = "İndirim Kodu Zorunludur.")]
     [MaxLength(50)]
     public string Code { get; set; } = null!;
 

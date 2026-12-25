@@ -1,6 +1,4 @@
-﻿using ECommerce.Entities.Concrete;
-
-namespace ECommerce.Entities.Models.Products;
+﻿namespace ECommerce.Entities.Models.Products;
 
 public class ProductListModel
 {

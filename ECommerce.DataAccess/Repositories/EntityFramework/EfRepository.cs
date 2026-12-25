@@ -1,4 +1,5 @@
 ﻿using ECommerce.DataAccess.Context;
+using ECommerce.DataAccess.Extensions;
 using ECommerce.DataAccess.Interfaces.Repositories;
 using ECommerce.Entities.Base;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,15 @@ public class EfRepository<TEntity> : IRepository<TEntity> where TEntity : class,
             query = query.Where(filter);
 
         return query;
+    }
+
+    protected async Task<TEntity?> GetIncludingDeletedAsync(
+        Expression<Func<TEntity, bool>> filter,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .IgnoreQueryFilters([SoftDeleteExtensions.FilterName])
+            .FirstOrDefaultAsync(filter, cancellationToken);
     }
 
     public async Task<IReadOnlyList<TEntity>> GetAllAsync(

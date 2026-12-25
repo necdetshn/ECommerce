@@ -1,12 +1,12 @@
-using ECommerce.DataAccess.Context;
-using ECommerce.DataAccess.Interceptors;
+using ECommerce.Business.Services;
 using ECommerce.DataAccess.Interfaces;
+using ECommerce.DataAccess.Extensions;
 using ECommerce.Integrations.Email.Smtp;
 using ECommerce.Integrations.Payments.Iyzico;
 using ECommerce.WebUI.Middlewares;
 using ECommerce.WebUI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.EntityFrameworkCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,22 +35,15 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-builder.Services.AddScoped<AuditInterceptor>();
-builder.Services.AddScoped<SoftDeleteInterceptor>();
+// Data Access
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Veritabanı bağlantı bilgisi bulunamadı.");
 
-builder.Services.AddDbContext<DataContext>((services, options) =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    // options.UseSqlite(connectionString);
-    options.UseSqlServer(connectionString);
+builder.Services.AddDataAccess(connectionString);
 
-    var auditInterceptor = services.GetRequiredService<AuditInterceptor>();
-    var softDeleteInterceptor = services.GetRequiredService<SoftDeleteInterceptor>();
+// Services
+builder.Services.AddScoped<ProductService>();
 
-    options.AddInterceptors(auditInterceptor, softDeleteInterceptor);
-});
-
-// Email Servis
 builder.Services.AddScoped<EmailService>();
 
 builder.Services.AddHttpClient<IyzicoPaymentService>(client =>
@@ -88,20 +81,19 @@ app.UseRouting();
 
 // Önce Authentication (Kimlik Doğrulama), sonra Authorization (Yetkilendirme)
 app.UseAuthentication();
-// app.UseMyAuthentication();
 
-// app.UseAuthorization();
-// app.UseMiddleware<ECommerce.WebUI.Middlewares.RoleAuthorizationMiddleware>();
 app.UseRoleAuthorization();
 
 app.UseSession();
 
 app.MapStaticAssets();
 
+// Area Route
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
+// Default Route
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace ECommerce.DataAccess.Interfaces.Repositories;
 
-public interface IProductRepository : IRepository<ProductEntity>
+public interface ProductRepository : IRepository<ProductEntity>
 {
     Task<ProductEntity?> GetByIdWithDetailsAsync(
         Guid id,
@@ -16,5 +16,9 @@ public interface IProductRepository : IRepository<ProductEntity>
 
     Task<IReadOnlyList<ProductListModel>> GetProductListAsync(
         Expression<Func<ProductEntity, bool>>? filter = null,
+        CancellationToken cancellationToken = default);
+
+    Task<ProductEntity?> GetIncludingDeletedAsync(
+        Guid id,
         CancellationToken cancellationToken = default);
 }

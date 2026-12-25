@@ -13,4 +13,8 @@ public interface IUserRepository : IRepository<UserEntity>
     Task<UserEntity?> GetWithRolesAsync(
         Expression<Func<UserEntity, bool>> filter,
         CancellationToken cancellationToken = default);
+
+    Task<UserEntity?> GetIncludingDeletedAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
 }

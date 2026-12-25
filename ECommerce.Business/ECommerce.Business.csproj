@@ -12,12 +12,9 @@
 
   <ItemGroup>
     <Folder Include="Integrations\Storage\" />
-    <Folder Include="Validators\" />
     <Folder Include="Exceptions\" />
-    <Folder Include="Results\" />
-    <Folder Include="Mapping\" />
-    <Folder Include="Services\" />
     <Folder Include="Interfaces\" />
+    <Folder Include="Mapping\" />
   </ItemGroup>
 
 </Project>

@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace ECommerce.DataAccess.Repositories.EntityFramework;
 
-public class EfProductRepository : EfRepository<ProductEntity>, IProductRepository
+public class EfProductRepository : EfRepository<ProductEntity>, ProductRepository
 {
     public EfProductRepository(DataContext context) : base(context) { }
 
@@ -56,4 +56,12 @@ public class EfProductRepository : EfRepository<ProductEntity>, IProductReposito
             .ToListAsync(cancellationToken);
     }
 
+    public Task<ProductEntity?> GetIncludingDeletedAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        return base.GetIncludingDeletedAsync(
+            x => x.Id == id,
+            cancellationToken);
+    }
 }

@@ -39,4 +39,13 @@ public class EfUserRepository : EfRepository<UserEntity>, IUserRepository
             .Include(u => u.Roles)
             .FirstOrDefaultAsync(filter, cancellationToken);
     }
+
+    public Task<UserEntity?> GetIncludingDeletedAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        return base.GetIncludingDeletedAsync(
+            x => x.Id == id,
+            cancellationToken);
+    }
 }

@@ -6,23 +6,16 @@ namespace ECommerce.Entities.Concrete;
 public class SavedCardEntity : IEntity, ICreationAudit
 {
     [Key]
-    [Required]
-    [RegularExpression(@"[0-9]{16}")]
-    public string? CardNumber { get; set; }
+    public string CardNumber { get; set; } = null!;
 
-    [Required]
-    public string? CardHolder { get; set; }
+    public string CardHolder { get; set; } = null!;
 
-    [Required]
-    [RegularExpression(@"(0[1-9]|1[0-2])/[0-9]{2}")]
-    public string? CardExpire { get; set; }
+    public string CardExpire { get; set; } = null!;
 
-    [Required]
-    [RegularExpression(@"[0-9]{3,4}")]
-    public string? CardCvv { get; set; }
+    public string CardCvv { get; set; } = null!;
 
-    public bool Use3DSecure { get; set; }
+    public bool Use3DSecure { get; set; } = true;
 
-    public DateTime CreatedAt { get; set; } 
+    public DateTime CreatedAt { get; set; }
     public Guid? CreatedByUserId { get; set; }
 }

@@ -17,5 +17,4 @@ public interface ICartRepository : IRepository<CartEntity>
     Task ClearCartAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
-
 }
