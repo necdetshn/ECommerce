@@ -1,7 +1,6 @@
-﻿using ECommerce.Entities.Base;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace ECommerce.Entities.Models;
+namespace ECommerce.Entities.Models.Users;
 
 public class UserEditModel 
 {
