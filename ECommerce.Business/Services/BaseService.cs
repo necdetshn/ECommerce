@@ -2,15 +2,12 @@
 
 namespace ECommerce.Business.Services;
 
-public abstract class BaseService<TRepository>
-    where TRepository : class
+public abstract class BaseService
 {
-    protected readonly TRepository _repository;
     protected readonly IUnitOfWork _unitOfWork;
 
-    protected BaseService(TRepository repository, IUnitOfWork unitOfWork)
+    protected BaseService(IUnitOfWork unitOfWork)
     {
-        _repository = repository;
         _unitOfWork = unitOfWork;
     }
 }

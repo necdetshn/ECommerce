@@ -9,13 +9,16 @@ public static class ModelValidator
         where T : class
     {
         var context = new ValidationContext(model);
+
         var errors = new List<ValidationResult>();
 
-        bool isValid = Validator.TryValidateObject(model, context, errors, true);
+        bool isValid = Validator.TryValidateObject(
+            model, context, errors, true);
 
         if (!isValid)
         {
-            return Result.Failure(errors.First().ErrorMessage ?? "Doğrulama hatası.");
+            return Result.Failure(
+                errors.First().ErrorMessage ?? "Doğrulama hatası.");
         }
 
         return Result.Success("Doğrulama başarılı.");

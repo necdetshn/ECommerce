@@ -4,7 +4,7 @@ using System.Text.Json;
 using ECommerce.Entities.Concrete;
 using Microsoft.Extensions.Configuration;
 
-namespace ECommerce.Integrations.Payments.Iyzico;
+namespace ECommerce.Business.Integrations.Payments;
 
 public class IyzicoPaymentService
 {

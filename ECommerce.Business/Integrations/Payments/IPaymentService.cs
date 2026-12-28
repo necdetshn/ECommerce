@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace ECommerce.Integrations.Payments;
 
-namespace ECommerce.Integrations.Payments
+internal interface IPaymentService
 {
-    internal interface IPaymentService
-    {
-    }
 }

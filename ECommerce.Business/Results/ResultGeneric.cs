@@ -4,7 +4,8 @@ public class Result<T> : Result
 {
     public T? Data { get; }
 
-    private Result(bool isSuccess, string message, T? data) : base(isSuccess, message)
+    private Result(bool isSuccess, string message, T? data)
+        : base(isSuccess, message)
     {
         Data = data;
     }
