@@ -5,7 +5,7 @@ namespace ECommerce.Entities.Concrete;
 
 public class OrderStatusHistoryEntity : BaseEntity<long>, ICreationAudit
 {
-    public int OrderId { get; set; }
+    public Guid OrderId { get; set; }
     public OrderEntity Order { get; set; } = null!;
 
     public OrderStatus Status { get; set; }

@@ -9,7 +9,7 @@ public class WalletTransactionEntity : BaseEntity<long>, ICreationAudit
     public Guid UserId { get; set; }
     public UserEntity User { get; set; } = null!;
 
-    public int? OrderId { get; set; }
+    public Guid? OrderId { get; set; }
     public OrderEntity? Order { get; set; }
 
     public WalletTransactionType TransactionType { get; set; }

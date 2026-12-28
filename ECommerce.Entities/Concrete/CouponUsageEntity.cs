@@ -11,7 +11,7 @@ public class CouponUsageEntity : BaseEntity<long>, ICreationAudit, IUpdateAudit,
     public Guid CouponId { get; set; }
     public CouponEntity Coupon { get; set; } = null!;
 
-    public int OrderId { get; set; }
+    public Guid OrderId { get; set; }
     public OrderEntity Order { get; set; } = null!;
 
     [Precision(18, 2)]

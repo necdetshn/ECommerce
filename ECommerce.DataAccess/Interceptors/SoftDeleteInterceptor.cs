@@ -5,14 +5,12 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ECommerce.DataAccess.Interceptors;
 
-public class SoftDeleteInterceptor : SaveChangesInterceptor
+public class SoftDeleteInterceptor : BaseInterceptor
 {
-    private readonly ICurrentUserService _currentUserService;
     public SoftDeleteInterceptor(
-        ICurrentUserService currentUserService)
-    {
-        _currentUserService = currentUserService;
-    }
+        ICurrentUserService currentUserService, 
+        IDateTimeService dateTimeService) 
+        : base(currentUserService, dateTimeService){}
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -31,7 +29,7 @@ public class SoftDeleteInterceptor : SaveChangesInterceptor
         if (context == null)
             return;
 
-        var now = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Europe/Istanbul");
+        var now = _dateTimeService.UtcNow;
         var userId = _currentUserService.UserId;
 
         var deleteEntries = context.ChangeTracker.Entries<ISoftDelete>().Where(x => x.State == EntityState.Deleted).ToList();

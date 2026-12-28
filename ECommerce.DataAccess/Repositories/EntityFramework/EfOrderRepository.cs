@@ -11,7 +11,7 @@ public class EfOrderRepository : EfRepository<OrderEntity>, IOrderRepository
     public EfOrderRepository(DataContext context) : base(context) { }
 
     public Task<OrderEntity?> GetIncludingDeletedAsync(
-        int id,
+        Guid id,
         CancellationToken cancellationToken = default)
     {
         return base.GetIncludingDeletedAsync(
@@ -45,7 +45,7 @@ public class EfOrderRepository : EfRepository<OrderEntity>, IOrderRepository
     }
 
     public Task<OrderEntity?> GetByIdWithDetailsAsync(
-        int orderId,
+        Guid orderId,
         Guid userId,
         CancellationToken cancellationToken = default)
     {

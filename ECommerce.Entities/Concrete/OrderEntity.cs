@@ -4,8 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Entities.Concrete;
 
-public class OrderEntity : BaseEntity<int>, ICreationAudit, ISoftDelete
+public class OrderEntity : BaseEntity<Guid>, ICreationAudit, ISoftDelete
 {
+    public int OrderNo { get; set; }
     public Guid UserId { get; set; }
     public UserEntity User { get; set; } = null!;
 

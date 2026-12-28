@@ -6,7 +6,7 @@ namespace ECommerce.DataAccess.Interfaces.Repositories;
 public interface IOrderRepository : IRepository<OrderEntity>
 {
     Task<OrderEntity?> GetIncludingDeletedAsync(
-        int id,
+        Guid id,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<OrderListModel>> GetOrderListAsync(
@@ -14,7 +14,7 @@ public interface IOrderRepository : IRepository<OrderEntity>
         CancellationToken cancellationToken = default);
 
     Task<OrderEntity?> GetByIdWithDetailsAsync(
-        int orderId,
+        Guid orderId,
         Guid userId,
         CancellationToken cancellationToken = default);
 }

@@ -10,10 +10,10 @@ public class UserConfiguration : IEntityTypeConfiguration<UserEntity>
     public void Configure(EntityTypeBuilder<UserEntity> builder)
     {
         builder.ConfigureSoftDelete();
-        
+
         // Indexes
-        builder.HasUniqueIndex(u => u.Name);
-        builder.HasUniqueIndex(u => u.Email);
+        builder.HasActiveUniqueIndex(u => u.Name);
+        builder.HasActiveUniqueIndex(u => u.Email);
 
         // Properties
         builder.Property(u => u.Wallet).HasDefaultValue(0m);

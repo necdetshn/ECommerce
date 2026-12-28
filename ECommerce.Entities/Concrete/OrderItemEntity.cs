@@ -7,7 +7,7 @@ namespace ECommerce.Entities.Concrete;
 [PrimaryKey(nameof(OrderId), nameof(ProductId))]
 public class OrderItemEntity : IEntity
 {
-    public int OrderId { get; set; }
+    public Guid OrderId { get; set; }
     public OrderEntity Order { get; set; } = null!;
 
     public Guid ProductId { get; set; }

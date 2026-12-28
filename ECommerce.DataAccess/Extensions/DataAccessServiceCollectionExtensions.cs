@@ -1,5 +1,7 @@
 ﻿using ECommerce.DataAccess.Context;
 using ECommerce.DataAccess.Interceptors;
+using ECommerce.DataAccess.Interfaces;
+using ECommerce.DataAccess.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +13,12 @@ public static class DataAccessServiceCollectionExtensions
         this IServiceCollection services,
         string connectionString)
     {
+        // UserId Service
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+        // DateTime Service
+        services.AddSingleton<IDateTimeService, DateTimeService>();
+
         // Interceptors
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<SoftDeleteInterceptor>();

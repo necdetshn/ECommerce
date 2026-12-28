@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Models.Accounts;
 
-public class Settings
+public class AccountSettingsModel
 {
     [Display(Name = "Kullanıcı Adı")]
     [Required(ErrorMessage = "{0} boş bırakılamaz")]

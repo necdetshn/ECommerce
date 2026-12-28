@@ -4,7 +4,7 @@ namespace ECommerce.Entities.Models.Orders;
 
 public class OrderListModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
     public Guid UserId { get; set; }
     public decimal SubTotal { get; set; }
     public decimal DiscountAmount { get; set; }

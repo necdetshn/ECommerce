@@ -5,6 +5,6 @@ namespace ECommerce.DataAccess.Interfaces.Repositories;
 public interface IOrderStatusHistoryRepository : IRepository<OrderStatusHistoryEntity>
 {
     Task<IReadOnlyList<OrderStatusHistoryEntity>> GetByOrderIdAsync(
-        int orderId,
+        Guid orderId,
         CancellationToken cancellationToken = default);
 }

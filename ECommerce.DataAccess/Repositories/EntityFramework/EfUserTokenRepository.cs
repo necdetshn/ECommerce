@@ -16,7 +16,9 @@ public class EfUserTokenRepository : EfRepository<UserTokenEntity>, IUserTokenRe
         CancellationToken cancellationToken = default)
     {
         return _dbSet
-            .SingleOrDefaultAsync(t => t.TokenHash == tokenHash && t.TokenType == tokenType
+            .SingleOrDefaultAsync(
+                t =>t.TokenHash == tokenHash 
+                && t.TokenType == tokenType
                 && !t.User.IsDeleted, cancellationToken);
     }
 }

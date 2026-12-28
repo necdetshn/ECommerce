@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Models.Accounts;
 
-public class LogIn
+public class LogInRequestModel
 {    
     [Display(Name = "Kullanıcı Adı veya E-Posta")]
     [Required(ErrorMessage = "Lütfen kullanıcı adı veya e-posta adresinizi giriniz.")]

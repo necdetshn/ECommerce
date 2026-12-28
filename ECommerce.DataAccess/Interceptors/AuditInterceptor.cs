@@ -5,21 +5,24 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ECommerce.DataAccess.Interceptors;
 
-public class AuditInterceptor : SaveChangesInterceptor
+public class AuditInterceptor : BaseInterceptor
 {
-    private readonly ICurrentUserService _currentUserService;
-    public AuditInterceptor(ICurrentUserService currentUserService)
-    {
-        _currentUserService = currentUserService;
-    }
+    public AuditInterceptor(
+        ICurrentUserService currentUserService,
+        IDateTimeService dateTimeService)
+        : base(currentUserService, dateTimeService){}
 
-    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+    public override InterceptionResult<int> SavingChanges(
+        DbContextEventData eventData, 
+        InterceptionResult<int> result)
     {
         ApplyAudit(eventData.Context);
         return base.SavingChanges(eventData, result);
     }
 
-    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData, InterceptionResult<int> result, 
+        CancellationToken cancellationToken = default)
     {
         ApplyAudit(eventData.Context);
         return base.SavingChangesAsync(eventData, result, cancellationToken);
@@ -31,7 +34,7 @@ public class AuditInterceptor : SaveChangesInterceptor
         if (context == null)
             return;
 
-        var now = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Europe/Istanbul");
+        var now = _dateTimeService.UtcNow;
         var userId = _currentUserService.UserId;
 
         // Interface ICreationAudit olanlarda add komutunda otomatik veri kaydı

@@ -10,7 +10,7 @@ public class EfOrderStatusHistoryRepository : EfRepository<OrderStatusHistoryEnt
     public EfOrderStatusHistoryRepository(DataContext context) : base(context) { }
 
     public async Task<IReadOnlyList<OrderStatusHistoryEntity>> GetByOrderIdAsync(
-        int orderId,
+        Guid orderId,
         CancellationToken cancellationToken = default)
     {
         return await _dbSet

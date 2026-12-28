@@ -10,7 +10,7 @@ public class EfOrderItemRepository : EfRepository<OrderItemEntity>, IOrderItemRe
     public EfOrderItemRepository(DataContext context) : base(context) { }
 
     public async Task<IReadOnlyList<OrderItemEntity>> GetByOrderIdAsync(
-        int orderId,
+        Guid orderId,
         Guid userId,
         CancellationToken cancellationToken = default)
     {
