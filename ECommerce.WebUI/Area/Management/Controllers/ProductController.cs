@@ -117,7 +117,7 @@ public class ProductController : BaseController
             if (Images != null && Images.Count > 0)
             {
                 var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/image/product");
-
+//TODO: sadasdasd
                 if (!Directory.Exists(uploadDir))
                 {
                     Directory.CreateDirectory(uploadDir);

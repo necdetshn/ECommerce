@@ -9,6 +9,7 @@ public class DataContext : DbContext
 
     public DbSet<CartEntity> Carts { get; set; }
     public DbSet<CategoryEntity> Categories { get; set; }
+    public DbSet<CategoryHistoryEntity> CategoryHistory { get; set; }
     public DbSet<CouponEntity> Coupons { get; set; }
     public DbSet<CouponHistoryEntity> CouponHistories { get; set; }
     public DbSet<CouponRuleEntity> CouponRules { get; set; }

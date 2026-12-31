@@ -39,6 +39,7 @@ public class EfProductRepository : EfRepository<ProductEntity>, IProductReposito
         Expression<Func<ProductEntity, bool>>? filter = null,
         CancellationToken cancellationToken = default)
     {
+
         return await CreateQuery(filter)
             .AsNoTracking()
             .Select(p => new ProductListModel
@@ -51,8 +52,9 @@ public class EfProductRepository : EfRepository<ProductEntity>, IProductReposito
                 CategoryName = p.Category == null ? null : p.Category.Name,
                 SellerName = p.Seller.Name,
                 CoverImageUrl = p.CoverImage == null ? null : p.CoverImage.WebRoute,
-                CreatedAt = p.CreatedAt
+                ChangedAt = p.UpdatedAt ?? p.CreatedAt,
             })
+            .OrderByDescending(p => p.ChangedAt)
             .ToListAsync(cancellationToken);
     }
 

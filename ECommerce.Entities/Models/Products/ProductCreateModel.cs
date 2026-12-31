@@ -27,10 +27,11 @@ public class ProductCreateModel
     public bool IsOnHomePage { get; set; }
     public bool IsOpportunity { get; set; }
 
-    public Guid SellerId { get; set; }
+    [Required(ErrorMessage = "Satıcı alanı zorunlu.")]
+    public Guid SellerId { get; set; } 
 
     public Guid? CategoryId { get; set; }
 
-    public Guid? CoverImageId { get; set; }
+    public int? CoverImageIndex { get; set; }
     public List<IFormFile>? Images { get; set; }
 }

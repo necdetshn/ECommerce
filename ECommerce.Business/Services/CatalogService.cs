@@ -68,7 +68,7 @@ public class CatalogService : BaseService
         if (!validation.IsSuccess)
             return validation;
 
-        var category = model.ToEntity();
+        var category = model.ToCreateEntity();
 
         var nameExists = await _categoryRepository.AnyAsync(
             c => c.Name == category.Name 
@@ -119,11 +119,9 @@ public class CatalogService : BaseService
         if (category == null)
             return Result.Failure("Kategori bulunamadı.");
 
-        var changes = model.ToEntity();
-
         var nameExists = await _categoryRepository.AnyAsync(
             c => c.Id != category.Id &&
-                 c.Name == changes.Name &&
+                 c.Name.Trim().ToLower() == model.Name.Trim().ToLower() &&
                  (c.CreatedByUserId == category.CreatedByUserId ||
                   (c.CreatedByUser != null && c.CreatedByUser.Roles.Any(r => r.Name.ToLower() == "admin"))),
             cancellationToken);
@@ -133,7 +131,7 @@ public class CatalogService : BaseService
 
         var urlExists = await _categoryRepository.AnyAsync(
             c => c.Id != category.Id &&
-                 c.Url == changes.Url &&
+                 c.Url == model.Url.Trim().ToLower() &&
                  (c.CreatedByUserId == category.CreatedByUserId ||
                   (c.CreatedByUser != null && c.CreatedByUser.Roles.Any(r => r.Name.ToLower() == "admin"))),
             cancellationToken);
@@ -141,9 +139,7 @@ public class CatalogService : BaseService
         if (urlExists)
             return Result.Failure("Bu URL kullanımda.");
 
-        category.Name = changes.Name;
-        category.Url = changes.Url;
-        category.ClassName = changes.ClassName;
+        model.ToUpdateEntity(category);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -173,7 +169,6 @@ public class CatalogService : BaseService
         var hasProducts = await _productRepository.AnyAsync(
             p => p.CategoryId == category.Id,
             cancellationToken);
-
         if (hasProducts)
             return Result.Failure("Bu kategoriye bağlı ürünler bulunmaktadır.");
 
@@ -197,6 +192,20 @@ public class CatalogService : BaseService
         return Result<IReadOnlyList<ProductListModel>>.Success(products, "Ürünler başarıyla getirildi.");
     }
 
+    // Product Area Get
+    public async Task<Result<IReadOnlyList<ProductListModel>>> GetAreaProductsAsync(CancellationToken cancellationToken = default)
+    {
+        var currentUserId = _currentUserService.UserId;
+        var isAdmin = _currentUserService.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase);
+
+        var products = await _productRepository.GetProductListAsync(
+            p => isAdmin 
+                 || p.SellerId == currentUserId, 
+            cancellationToken);
+
+        return Result<IReadOnlyList<ProductListModel>>.Success(products, "Ürünler başarıyla getirildi.");
+    }
+
     // Product Create
     public async Task<Result> ProductCreateAsync(ProductCreateModel model, CancellationToken cancellationToken = default)
     {
@@ -207,47 +216,43 @@ public class CatalogService : BaseService
         var validation = ModelValidator.Validate(model);
         if (!validation.IsSuccess)
             return validation;
-
-        var currentUser = await _userRepository.GetWithRolesAsync(
-            u => u.Id == currentUserId, cancellationToken);
-
-        if (currentUser == null)
-            return Result.Failure("Kullanıcı bulunamadı.");
-
-        var product = model.ToEntity();
-
-        if (currentUser.Roles.Any(r => r.Name.ToLower() == "admin"))
+        
+        var userRoles = _currentUserService.Roles;
+        
+        if (userRoles.Contains("admin", StringComparer.OrdinalIgnoreCase))
         {
-            if (product.SellerId == Guid.Empty)
+            if (model.SellerId == Guid.Empty)
                 return Result.Failure("Lütfen bir satıcı seçin.");
 
             var sellerExists = await _userRepository.AnyAsync(
-                u => u.Id == product.SellerId && u.Roles.Any(r => r.Name == "Seller"),
+                u => u.Id == model.SellerId 
+                     && u.Roles.Any(r => r.Name.ToLower() == "seller"),
                 cancellationToken);
-
             if (!sellerExists)
                 return Result.Failure("Geçersiz satıcı seçimi.");
         }
         else
         {
-            if (!currentUser.Roles.Any(r => r.Name.ToLower() == "seller"))
+            if (!userRoles.Contains("Seller", StringComparer.OrdinalIgnoreCase))
                 return Result.Failure("Ürün ekleme yetkiniz yok.");
 
-            if (product.SellerId != Guid.Empty && product.SellerId != currentUser.Id)
+            if (model.SellerId != Guid.Empty
+                && model.SellerId != currentUserId)
                 return Result.Failure("Başka bir satıcı adına ürün ekleyemezsiniz.");
 
-            product.SellerId = currentUser.Id;
+            model.SellerId = currentUserId.Value;
         }
+ 
+        var product = model.ToCreateEntity();
 
         var urlExists = await _productRepository.AnyAsync(
-            p => p.SellerId == product.SellerId && p.Url == product.Url,
+            p => p.SellerId == product.SellerId 
+                 && p.Url == product.Url,
             cancellationToken);
-
         if (urlExists)
             return Result.Failure("Bu URL kullanımda.");
 
-        if (product.CategoryId is Guid categoryId &&
-            !await CanUseCategoryAsync(categoryId, product.SellerId, cancellationToken))
+        if (product.CategoryId is Guid categoryId && !await CanUseCategoryAsync(categoryId, product.SellerId, cancellationToken))
             return Result.Failure("Geçersiz kategori seçimi.");
 
         _productRepository.Add(product);
@@ -259,7 +264,7 @@ public class CatalogService : BaseService
     // Product Edit
     public async Task<Result> ProductEditAsync(ProductEditModel model, CancellationToken cancellationToken = default)
     {
-        if (model is null || model.Id == Guid.Empty)
+        if (model == null || model.Id == Guid.Empty)
             return Result.Failure("Geçersiz ürün.");
 
         var validation = ModelValidator.Validate(model);
@@ -270,44 +275,33 @@ public class CatalogService : BaseService
         if (currentUserId == null)
             return Result.Failure("Kullanıcı bulunamadı.");
 
-        var currentUser = await _userRepository.GetWithRolesAsync(
-            u => u.Id == currentUserId, 
-            cancellationToken);
-
-        if (currentUser == null)
-            return Result.Failure("Kullanıcı bulunamadı.");
-
-        if (currentUser.Roles.Any(r => r.Name.Equals("Admin", StringComparison.OrdinalIgnoreCase))
-            || !currentUser.Roles.Any(r => r.Name.Equals("Seller", StringComparison.OrdinalIgnoreCase)))
-            return Result.Failure("Ürün düzenleme yetkiniz yok.");
-
+        var isAdmin = _currentUserService.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase);
+        
         var product = await _productRepository.GetAsync(
-            p => p.Id == model.Id && p.SellerId == currentUser.Id, cancellationToken);
+            p => p.Id == model.Id 
+                 && (p.SellerId == currentUserId || isAdmin), 
+            cancellationToken);
 
         if (product == null)
             return Result.Failure("Ürün bulunamadı.");
 
         var url = model.Url.Trim().ToLower();
         var urlExists = await _productRepository.AnyAsync(
-            p => p.SellerId == product.SellerId && p.Id != product.Id && p.Url == url,
+            p => p.SellerId == product.SellerId 
+                 && p.Id != product.Id 
+                 && p.Url == url,
             cancellationToken);
-
         if (urlExists)
             return Result.Failure("Bu URL kullanımda.");
 
-        if (model.CategoryId is Guid categoryId &&
-            !await CanUseCategoryAsync(categoryId, product.SellerId, cancellationToken))
+        if (model.CategoryId is Guid categoryId 
+            && !await CanUseCategoryAsync(
+                categoryId, 
+                product.SellerId, 
+                cancellationToken))
             return Result.Failure("Geçersiz kategori seçimi.");
 
-        product.Name = model.Name.Trim();
-        product.Url = url;
-        product.Price = model.Price;
-        product.Stock = model.Stock;
-        product.Description = model.Description;
-        product.IsActive = model.IsActive;
-        product.IsOnHomePage = model.IsHome;
-        product.IsOpportunity = model.IsOpportunity;
-        product.CategoryId = model.CategoryId;
+        model.ToUpdateEntity(product);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -350,8 +344,11 @@ public class CatalogService : BaseService
         return Result.Success("Ürün başarıyla silindi.");
     }
 
-    // Satıcı kendi kategorilerini ve yöneticilerin ortak kategorilerini kullanabilir.
-    private Task<bool> CanUseCategoryAsync(Guid categoryId, Guid sellerId, CancellationToken cancellationToken)
+    // Satıcı kendi kategorilerini ve yöneticilerin ortak kategorilerini kullanabilir
+    private Task<bool> CanUseCategoryAsync(
+        Guid categoryId, 
+        Guid sellerId, 
+        CancellationToken cancellationToken)
     {
         return _categoryRepository.AnyAsync(
             c => c.Id == categoryId 

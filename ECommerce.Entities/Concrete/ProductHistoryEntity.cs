@@ -8,7 +8,6 @@ public class ProductHistoryEntity : BaseEntity<long>, ICreationAudit
     public ProductEntity Product { get; set; } = null!;
 
     public string OldValues { get; set; } = null!;
-    public string NewValues { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; } 
     public Guid? CreatedByUserId { get; set; }

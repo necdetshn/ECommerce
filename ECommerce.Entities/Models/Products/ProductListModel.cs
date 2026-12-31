@@ -12,5 +12,5 @@ public class ProductListModel
     public string SellerName { get; set; } = null!;
     public string? CoverImageUrl { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+    public DateTime ChangedAt { get; set; }
 }
