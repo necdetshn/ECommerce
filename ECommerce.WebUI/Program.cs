@@ -1,10 +1,7 @@
-using ECommerce.Business.Services;
-using ECommerce.DataAccess.Interfaces;
+using ECommerce.Business.Extensions;
+using ECommerce.Business.Integrations.Payments;
 using ECommerce.DataAccess.Extensions;
-using ECommerce.Integrations.Email.Smtp;
-using ECommerce.Integrations.Payments.Iyzico;
 using ECommerce.WebUI.Middlewares;
-using ECommerce.WebUI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 
@@ -16,7 +13,7 @@ builder.Services.AddControllersWithViews();
 // Session için bellek servisi
 builder.Services.AddDistributedMemoryCache();
 
-// Session ayarları
+// Session Settings
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromDays(7);
@@ -33,19 +30,17 @@ builder.Services.AddSession(options =>
 
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
 // Data Access
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Veritabanı bağlantı bilgisi bulunamadı.");
 
 builder.Services.AddDataAccess(connectionString);
 
+
+// Business
+builder.Services.AddBusiness();
+
 // Services
-builder.Services.AddScoped<ProductService>();
-
-builder.Services.AddScoped<EmailService>();
-
 builder.Services.AddHttpClient<IyzicoPaymentService>(client =>
 {
     var baseUrl = builder.Configuration["Iyzico:BaseUrl"] ?? throw new InvalidOperationException("Iyzico:BaseUrl ayarı eksik.");
@@ -59,7 +54,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     options.LoginPath = "/Account/LogIn";               // Giriş yapmamışsa yönlendirilecek sayfa
     options.LogoutPath = "/Account/LogOut";
     options.AccessDeniedPath = "/Account/AccessDenied"; // Yetkisi yetersizse (örn: Admin değilse) yönlendirilecek sayfa
-    options.Cookie.Name = "EticaretAuthCookie";
+    options.Cookie.Name = "ECommerceAuthCookie";
     options.ExpireTimeSpan = TimeSpan.FromDays(7);      // Çerezin (oturumun) ömrü
     options.SlidingExpiration = true;                   // Kullanıcı sitede işlem yaptıkça süreyi uzatır
 });

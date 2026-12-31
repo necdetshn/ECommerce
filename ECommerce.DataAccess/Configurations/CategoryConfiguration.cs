@@ -12,7 +12,16 @@ public class CategoryConfiguration : IEntityTypeConfiguration<CategoryEntity>
         builder.ConfigureSoftDelete();
 
         // Indexes
-        builder.HasUniqueIndex(c => c.Name);
-        builder.HasUniqueIndex(c => c.Url);
+        builder.HasActiveUniqueIndex(c => new
+        {
+            c.CreatedByUserId,
+            c.Name,
+        });
+
+        builder.HasActiveUniqueIndex(c => new
+        {
+            c.CreatedByUserId,
+            c.Url,
+        });
     }
 }

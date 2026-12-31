@@ -1,10 +1,11 @@
-﻿using ECommerce.Business.Mapping;
+﻿using ECommerce.Business.Integrations.Email;
+using ECommerce.Business.Integrations.Email.Templates;
+using ECommerce.Business.Mapping;
 using ECommerce.Business.Results;
 using ECommerce.Business.Settings;
 using ECommerce.Business.Validators;
 using ECommerce.DataAccess.Interfaces;
 using ECommerce.DataAccess.Interfaces.Repositories;
-using ECommerce.DataAccess.Repositories.EntityFramework;
 using ECommerce.Entities.Concrete;
 using ECommerce.Entities.Enums;
 using ECommerce.Entities.Models.Accounts;
@@ -21,6 +22,8 @@ public class AccountServis : BaseService
     private readonly IDateTimeService _dateTimeService;
     private readonly IUserTokenRepository _userTokenRepository;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IEmailService _emailService;
+    private readonly LinkService _linkService;
     private readonly TokenSettings _tokenSettings;
     public AccountServis(
         IUnitOfWork unitOfWork,
@@ -29,7 +32,9 @@ public class AccountServis : BaseService
         IDateTimeService dateTimeService,
         IUserTokenRepository userTokenRepository,
         ICurrentUserService currentUserService,
-        IOptionsSnapshot<TokenSettings> tokenSettings) 
+        IEmailService emailService,
+        LinkService linkService,
+        IOptionsSnapshot<TokenSettings> tokenSettings)
         : base(unitOfWork)
     {
         _userRepository = userRepository;
@@ -37,10 +42,12 @@ public class AccountServis : BaseService
         _dateTimeService = dateTimeService;
         _userTokenRepository = userTokenRepository;
         _currentUserService = currentUserService;
+        _emailService = emailService;
+        _linkService = linkService;
         _tokenSettings = tokenSettings.Value;
     }
 
-    #region "AccountServis Method"
+    #region AccountServis Method
     // Password Hash Method
     public static string HashPassword(string password)
     {
@@ -66,9 +73,27 @@ public class AccountServis : BaseService
 
         return Convert.ToHexString(hashBytes);
     }
+
+    // Token move method
+    private string CreateEmailConfirmationToken(UserEntity user)
+    {
+        var token = GenerateToken();
+
+        user.Tokens.Add(new UserTokenEntity
+        {
+            TokenType = UserTokenType.EmailConfirmation,
+            TokenHash = HashToken(token),
+            ExpiresAt = _dateTimeService.UtcNow
+                .AddHours(_tokenSettings.EmailConfirmationHours),
+            CreatedIpAddress = _currentUserService.IpAddress,
+            CreatedUserAgent = _currentUserService.UserAgent
+        });
+
+        return token;
+    }
     #endregion
 
-    #region "User SignUp"
+    #region User SignUp
     public async Task<Result> SignUpAsync(SignUpModel model, CancellationToken cancellationToken)
     {
         var validation = ModelValidator.Validate(model);
@@ -97,33 +122,41 @@ public class AccountServis : BaseService
         newUser.Roles.Add(customerRole);
 
         // Email token işlemleri
-        var token = GenerateToken();
-        var tokenHash = HashToken(token);
-
-        newUser.Tokens.Add(new UserTokenEntity
-        {
-            TokenType = UserTokenType.EmailConfirmation,
-            TokenHash = tokenHash,
-            ExpiresAt = _dateTimeService.UtcNow.AddHours(_tokenSettings.EmailConfirmationHours)
-        });
-
-
-        // TODO: E-posta doğrulama bağlantısı gönderilecek.
+        var token = CreateEmailConfirmationToken(newUser);
 
         _userRepository.Add(newUser);
-
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success("Üyelik başarıyla oluşturuldu.");
+        // Email Confirmation
+        try
+        {
+            var confirmLink = _linkService.GetEmailConfirmationLink(token);
+
+            await _emailService.SendAsync(
+                newUser.Email,
+                EmailConfirmationTemplate.Subject,
+                EmailConfirmationTemplate.Create(newUser.Name, confirmLink),
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // TODO: Loglama eklenecek.
+
+            return Result.Success(
+                "Üyelik oluşturuldu ancak doğrulama e-postası gönderilemedi.");
+        }
+
+        return Result.Success(
+            "Üyelik başarıyla oluşturuldu. Lütfen e-posta adresinizi doğrulayın.");
     }
     #endregion
 
-    #region "User Login"
-    public async Task<Result<LoginResponseModel>> LoginAsync(LogInRequestModel model, CancellationToken cancellationToken = default)
+    #region User Login
+    public async Task<Result<LogInResponseModel>> LoginAsync(LogInRequestModel model, CancellationToken cancellationToken = default)
     {
         var validation = ModelValidator.Validate(model);
         if (!validation.IsSuccess)
-            return Result<LoginResponseModel>.Failure(validation.Message);
+            return Result<LogInResponseModel>.Failure(validation.Message);
 
         // kullanıcı bilgilerine erişim
         var userNameOrEmail = model.UserNameOrEmail.Trim().ToLower();
@@ -131,19 +164,19 @@ public class AccountServis : BaseService
 
         // Kullanıcı yok veya şifre kontrolü
         if (user == null || user.PasswordHash != HashPassword(model.Password))
-            return Result<LoginResponseModel>.Failure("Kullanıcı adı, e-posta veya şifre hatalı.");
+            return Result<LogInResponseModel>.Failure("Kullanıcı adı, e-posta veya şifre hatalı.");
 
         // Email doğrulaması yapılmış mı?
         if (!user.IsEmailConfirmed)
-            return Result<LoginResponseModel>.Failure("E-posta adresiniz henüz doğrulanmamıştır.");
+            return Result<LogInResponseModel>.Failure("E-posta adresiniz henüz doğrulanmamıştır.");
 
         var response = user.ToLoginResponse();
 
-        return Result<LoginResponseModel>.Success(response, "Giriş başarılı.");
+        return Result<LogInResponseModel>.Success(response, "Giriş başarılı.");
     }
     #endregion
 
-    #region "Email Confirmation"
+    #region Email Confirmation
     public async Task<Result> ConfirmEmailAsync(string token, CancellationToken cancellationToken)
     {
         // Token var mı?
@@ -153,7 +186,7 @@ public class AccountServis : BaseService
         var tokenHash = HashToken(token);
 
         var userToken = await _userTokenRepository.GetByHashAsync(
-            tokenHash, 
+            tokenHash,
             UserTokenType.EmailConfirmation,
             cancellationToken);
 
@@ -163,7 +196,7 @@ public class AccountServis : BaseService
         if (userToken == null)
             return Result.Failure("Geçersiz doğrulama bağlantısı.");
 
-        if(userToken.UsedAt != null)
+        if (userToken.UsedAt != null)
             return Result.Failure("Bu bağlantı daha önce kullanılmış.");
 
         if (userToken.RevokedAt is not null)
@@ -171,7 +204,7 @@ public class AccountServis : BaseService
 
         if (userToken.ExpiresAt <= now)
             return Result.Failure("Doğrulama bağlantısının süresi dolmuş.");
-        
+
         // User kontrolleri
         var user = await _userRepository.GetAsync(u => u.Id == userToken.UserId, cancellationToken);
         if (user == null)
@@ -181,7 +214,10 @@ public class AccountServis : BaseService
             return Result.Failure("E-posta adresiniz zaten doğrulanmış.");
 
         user.IsEmailConfirmed = true;
+
         userToken.UsedAt = now;
+        userToken.UsedIpAddress = _currentUserService.IpAddress;
+        userToken.UsedUserAgent = _currentUserService.UserAgent;
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -189,5 +225,17 @@ public class AccountServis : BaseService
     }
     #endregion
 
-    #region 
+    #region Email Resend Confirmation
+    public async Task<Result> EmailResendConfirmationAsync(EmailResendConfirmationModel model, CancellationToken cancellationToken = default)
+    {
+        var validation = ModelValidator.Validate(model);
+        if (!validation.IsSuccess)
+            return validation;
+
+        var email = model.Email.Trim();
+
+        var user = await _userRepository.GetAsync(u => u.Email == email, cancellationToken);
+
+    }
+    #endregion
 }

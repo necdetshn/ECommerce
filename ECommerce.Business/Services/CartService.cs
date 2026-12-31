@@ -6,12 +6,12 @@ namespace ECommerce.Business.Services;
 public class CartService : BaseService
 {
     private readonly ICartRepository _cartRepository;
-    private readonly ProductRepository _productRepository;
+    private readonly IProductRepository _productRepository;
     private readonly ICurrentUserService _currentUserService;
 
     public CartService(
         ICartRepository cartRepository,
-        ProductRepository productRepository,
+        IProductRepository productRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork)
         : base(unitOfWork)

@@ -29,6 +29,24 @@ public class CurrentUserService : ICurrentUserService
             return Guid.TryParse(userId, out var id) ? id : null;
         }
     }
+
+    public IReadOnlyList<string> Roles
+    {
+        get
+        {
+            var user = _httpContextAccessor.HttpContext?.User;
+            if (user is null)
+                return [];
+
+            return user.Identities
+                .Where(identity => identity.IsAuthenticated)
+                .SelectMany(identity => identity.FindAll(identity.RoleClaimType))
+                .Select(claim => claim.Value)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+        }
+    }
+
     public string? IpAddress 
         =>_httpContextAccessor.HttpContext?
             .Connection.RemoteIpAddress?.ToString();

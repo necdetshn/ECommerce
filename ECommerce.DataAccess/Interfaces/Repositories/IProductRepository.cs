@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace ECommerce.DataAccess.Interfaces.Repositories;
 
-public interface ProductRepository : IRepository<ProductEntity>
+public interface IProductRepository : IRepository<ProductEntity>
 {
     Task<ProductEntity?> GetByIdWithDetailsAsync(
         Guid id,

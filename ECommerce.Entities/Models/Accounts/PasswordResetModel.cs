@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Models.Accounts;
 
-public class ResetPassword
+public class PasswordResetModel
 {
     [Required]
     public string Token { get; set; } = null!;

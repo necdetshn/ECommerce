@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.Security.Claims;
 using System.Text.Json;
+using ECommerce.Business.Integrations.Payments;
 using ECommerce.Contracts.Carts;
 using ECommerce.DataAccess.Context;
 using ECommerce.Entities.Concrete;
-using ECommerce.Integrations.Payments.Iyzico;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

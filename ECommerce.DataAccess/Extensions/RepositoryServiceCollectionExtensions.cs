@@ -22,7 +22,7 @@ public static class RepositoryServiceCollectionExtensions
         services.TryAddScoped<IOrderRepository, EfOrderRepository>();
         services.TryAddScoped<IOrderItemRepository, EfOrderItemRepository>();
         services.TryAddScoped<IOrderStatusHistoryRepository, EfOrderStatusHistoryRepository>();
-        services.TryAddScoped<ProductRepository, EfProductRepository>();
+        services.TryAddScoped<IProductRepository, EfProductRepository>();
         services.TryAddScoped<IProductHistoryRepository, EfProductHistoryRepository>();
         services.TryAddScoped<IProductImageRepository, EfProductImageRepository>();
         services.TryAddScoped<IRoleRepository, EfRoleRepository>();

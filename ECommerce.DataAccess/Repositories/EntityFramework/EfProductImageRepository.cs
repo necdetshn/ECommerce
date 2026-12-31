@@ -18,7 +18,7 @@ public class EfProductImageRepository : EfRepository<ProductImageEntity>, IProdu
             .Include(i => i.File)
             .Where(i => i.ProductId == productId && !i.Product.IsDeleted)
             .OrderByDescending(i => i.FileId == i.Product.CoverImageId)
-            .ThenBy(i => i.FileId)
+            .ThenBy(i => i.DisplayOrder)
             .ToListAsync(cancellationToken);
     }
 }

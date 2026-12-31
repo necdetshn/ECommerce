@@ -15,7 +15,8 @@ public class EfUserRoleRepository : EfRepository<UserRoleEntity>, IUserRoleRepos
         CancellationToken cancellationToken = default)
     {
         return base.GetIncludingDeletedAsync(
-            x => x.UserId == userId && x.RoleId == roleId,
+            x => x.UserId == userId 
+            && x.RoleId == roleId,
             cancellationToken);
     }
 

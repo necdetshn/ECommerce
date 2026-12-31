@@ -1,6 +1,6 @@
 ﻿namespace ECommerce.Entities.Models.Accounts;
 
-public class LoginResponseModel
+public class LogInResponseModel
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = null!;

@@ -123,7 +123,6 @@ public class RoleAuthorizationMiddleware
     }
 }
 
-
 public static class RoleAuthorizationMiddlewareExtensions
 {
     // "this IApplicationBuilder app" sayesinde app.UseRoleAuthorization() diye çağırabiliriz:

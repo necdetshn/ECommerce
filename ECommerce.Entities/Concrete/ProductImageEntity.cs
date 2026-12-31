@@ -11,4 +11,6 @@ public class ProductImageEntity : IEntity
 
     public Guid FileId { get; set; }
     public FileEntity File { get; set; } = null!;
+
+    public int DisplayOrder { get; set; }
 }

@@ -16,6 +16,7 @@ public class CategorySeed : IEntityTypeConfiguration<CategoryEntity>
                 Id = SeedIds.ElectronicsId,
                 Name = "Elektronik",
                 Url = "elektronik",
+                CreatedByUserId = SeedIds.AdminId,
                 CreatedAt = createdAt
             },
             new CategoryEntity
@@ -23,6 +24,7 @@ public class CategorySeed : IEntityTypeConfiguration<CategoryEntity>
                 Id = SeedIds.FashionId,
                 Name = "Giyim & Moda",
                 Url = "giyim-moda",
+                CreatedByUserId = SeedIds.AdminId,
                 CreatedAt = createdAt
             },
             new CategoryEntity
@@ -30,6 +32,7 @@ public class CategorySeed : IEntityTypeConfiguration<CategoryEntity>
                 Id = SeedIds.SportsId,
                 Name = "Spor & Outdoor",
                 Url = "spor-outdoor",
+                CreatedByUserId = SeedIds.AdminId,
                 CreatedAt = createdAt
             },
             new CategoryEntity
@@ -37,6 +40,7 @@ public class CategorySeed : IEntityTypeConfiguration<CategoryEntity>
                 Id = SeedIds.HomeId,
                 Name = "Ev & Yaşam",
                 Url = "ev-yasam",
+                CreatedByUserId = SeedIds.AdminId,
                 CreatedAt = createdAt
             },
             new CategoryEntity
@@ -44,6 +48,7 @@ public class CategorySeed : IEntityTypeConfiguration<CategoryEntity>
                 Id = SeedIds.CosmeticsId,
                 Name = "Kozmetik & Kişisel Bakım",
                 Url = "kozmetik-kisisel-bakim",
+                CreatedByUserId = SeedIds.AdminId,
                 CreatedAt = createdAt
             },
             new CategoryEntity
@@ -52,6 +57,7 @@ public class CategorySeed : IEntityTypeConfiguration<CategoryEntity>
                 Name = "Günün Fırsatları 🔥",
                 Url = "gunun-firsatlari",
                 ClassName = "red",
+                CreatedByUserId = SeedIds.AdminId,
                 CreatedAt = createdAt
             });
     }

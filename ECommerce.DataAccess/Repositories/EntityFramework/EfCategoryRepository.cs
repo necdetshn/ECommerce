@@ -12,9 +12,15 @@ public class EfCategoryRepository : EfRepository<CategoryEntity>, ICategoryRepos
     public EfCategoryRepository(DataContext context) : base(context){}
 
     public async Task<IReadOnlyList<CategoryListModel>> GetCategoryListAsync(
-        Expression<Func<CategoryEntity, bool>>? filter = null, 
+        Expression<Func<CategoryEntity, bool>>? filter = null,
+        Expression<Func<ProductEntity, bool>>? productFilter = null,
         CancellationToken cancellationToken = default)
     {
+        IQueryable<ProductEntity> products = _context.Products;
+
+        if (productFilter != null)
+            products = products.Where(productFilter);
+
         return await CreateQuery(filter)
             .AsNoTracking()
             .OrderBy(c => c.Name)
@@ -24,7 +30,7 @@ public class EfCategoryRepository : EfRepository<CategoryEntity>, ICategoryRepos
                 Name = c.Name,
                 ClassName = c.ClassName,
                 Url = c.Url,
-                ProductCount = c.Products.Count,
+                ProductCount = products.Count(p => p.CategoryId == c.Id)
             })
             .ToListAsync(cancellationToken);
     }

@@ -17,7 +17,11 @@ public class ProductConfiguration : IEntityTypeConfiguration<ProductEntity>
         builder.Property(p => p.IsOpportunity).HasDefaultValue(false);
 
         // Indexes
-        builder.HasUniqueIndex(p => p.Url);
+        builder.HasActiveUniqueIndex(p => new
+        {
+            p.SellerId,
+            p.Url
+        });
 
         // Check Constraints
         builder.ConfigureCheckConstraint("CK_Products_Stock", "[Stock] >= 0");

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Models.Accounts;
 
-public class ChangePassword
+public class PasswordChangeModel
 {    
     [Required(ErrorMessage = "{0} alanı zorunludur.")]
     [Display(Name = "Mevcut Şifre")]

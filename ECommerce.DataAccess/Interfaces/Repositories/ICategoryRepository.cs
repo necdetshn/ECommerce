@@ -8,6 +8,7 @@ public interface ICategoryRepository : IRepository<CategoryEntity>
 {
     Task<IReadOnlyList<CategoryListModel>> GetCategoryListAsync(
         Expression<Func<CategoryEntity, bool>>? filter = null,
+        Expression<Func<ProductEntity, bool>>? productFilter = null,
         CancellationToken cancellationToken = default);
 
     Task<CategoryEntity?> GetIncludingDeletedAsync(

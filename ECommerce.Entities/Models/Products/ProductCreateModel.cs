@@ -19,7 +19,7 @@ public class ProductCreateModel
 
     [Required(ErrorMessage = "Stok miktarı zorunludur.")]
     [Range(0, int.MaxValue, ErrorMessage = "Stok miktarı 0 veya daha büyük olmalıdır.")]
-    public int? Stock { get; set; }
+    public int Stock { get; set; }
 
     public string? Description { get; set; }
 
@@ -27,6 +27,10 @@ public class ProductCreateModel
     public bool IsOnHomePage { get; set; }
     public bool IsOpportunity { get; set; }
 
+    public Guid SellerId { get; set; }
+
     public Guid? CategoryId { get; set; }
+
+    public Guid? CoverImageId { get; set; }
     public List<IFormFile>? Images { get; set; }
 }

@@ -8,6 +8,7 @@ public class ProductEditModel
     public Guid Id { get; set; }
 
     [Required(ErrorMessage = "Ürün adı zorunludur.")]
+    [MaxLength(200, ErrorMessage = "Ürün adı en fazla 200 karakter olabilir.")]
     public string Name { get; set; } = null!;
 
     [Required(ErrorMessage = "URL alanı zorunludur.")]

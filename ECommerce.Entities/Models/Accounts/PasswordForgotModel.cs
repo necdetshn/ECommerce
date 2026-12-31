@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Entities.Models.Accounts;
 
-public class ForgotPassword
+public class PasswordForgotModel
 {
     [Display(Name = "E-Posta Adresi")]
     [Required(ErrorMessage = "{0} alanı boş bırakılamaz.")]

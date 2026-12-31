@@ -27,11 +27,30 @@ public static class BusinessServiceCollectionExtensions
             .Validate(x => !string.IsNullOrWhiteSpace(x.FromEmail))
             .ValidateOnStart();
 
+        // Site Settings
+        services.AddOptions<SiteSettings>()
+            .BindConfiguration(nameof(SiteSettings))
+            .Validate(x => Uri.TryCreate(
+                x.BaseUrl, UriKind.Absolute, out var uri)
+                && uri.Scheme == Uri.UriSchemeHttps)
+            .ValidateOnStart();
+
+        // File Settings
+        services.AddOptions<FileSettings>()
+            .BindConfiguration(nameof(FileSettings))
+            .Validate(x => !string.IsNullOrWhiteSpace(x.RootPath))
+            .Validate(x => x.MaxImageSizeMB > 0)
+            .Validate(x => x.AllowedImageExtensions is { Length: > 0 })
+            .ValidateOnStart();
+
         // Integrations
         services.AddScoped<IEmailService, EmailService>();
 
         // Services
+        services.AddScoped<LinkService>();
         services.AddScoped<AccountServis>();
+        services.AddScoped<CatalogService>();
+        services.AddScoped<FileService>();
         services.AddScoped<CartService>();
 
         return services;

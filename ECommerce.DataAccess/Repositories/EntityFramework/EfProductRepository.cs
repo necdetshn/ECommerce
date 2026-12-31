@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace ECommerce.DataAccess.Repositories.EntityFramework;
 
-public class EfProductRepository : EfRepository<ProductEntity>, ProductRepository
+public class EfProductRepository : EfRepository<ProductEntity>, IProductRepository
 {
     public EfProductRepository(DataContext context) : base(context) { }
 

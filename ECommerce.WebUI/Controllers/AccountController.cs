@@ -1,11 +1,14 @@
 using System.Security.Claims;
 using System.Text.Json;
+using ECommerce.Business.Integrations.Email;
+using ECommerce.Business.Integrations.Email.Templates;
+using ECommerce.Business.Settings;
+using Microsoft.Extensions.Options;
 using ECommerce.Contracts.Accounts;
 using ECommerce.Contracts.Carts;
 using ECommerce.Contracts.Favorites;
 using ECommerce.DataAccess.Context;
 using ECommerce.Entities.Concrete;
-using ECommerce.Integrations.Email.Smtp;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -15,12 +18,18 @@ namespace ECommerce.WebUI.Controllers;
 
 public class AccountController : BaseController
 {
-    private readonly EmailService _emailService;
+    private readonly IEmailService _emailService;
+    private readonly TokenSettings _tokenSettings;
     private readonly ILogger<AccountController> _logger;
 
-    public AccountController(DataContext context,EmailService emailService,ILogger<AccountController> logger) : base(context)
+    public AccountController(
+        DataContext context,
+        IEmailService emailService,
+        IOptionsSnapshot<TokenSettings> tokenSettings,
+        ILogger<AccountController> logger) : base(context)
     {
         _emailService = emailService;
+        _tokenSettings = tokenSettings.Value;
         _logger = logger;
     }
 
@@ -153,7 +162,10 @@ public class AccountController : BaseController
             try
             {
                 var baseUrl = $"{Request.Scheme}://{Request.Host}";
-                await _emailService.SendWelcomeEmailAsync(user.Email, user.Name, baseUrl);
+                await _emailService.SendAsync(
+                    user.Email, WelcomeEmailTemplate.Subject,
+                    WelcomeEmailTemplate.Create(user.Name, baseUrl),
+                    HttpContext.RequestAborted);
                 user.IsReceivedWelcomeEmail = true;
                 await _context.SaveChangesAsync();
             }
@@ -269,7 +281,10 @@ public class AccountController : BaseController
 
         try
         {
-            await _emailService.SendEmailConfirmationAsync(user.Email, user.Name, confirmLink!);
+            await _emailService.SendAsync(
+                user.Email, EmailConfirmationTemplate.Subject,
+                EmailConfirmationTemplate.Create(user.Name, confirmLink!),
+                HttpContext.RequestAborted);
             TempData["SuccessMessage"] = "Hesabınız başarıyla oluşturuldu! E-postanıza gönderdiğimiz aktivasyon bağlantısına tıklayın.";
         }
         catch (Exception ex)
@@ -358,7 +373,10 @@ public class AccountController : BaseController
 
         try
         {
-            await _emailService.SendEmailConfirmationAsync(user.Email, user.Name, confirmLink!);
+            await _emailService.SendAsync(
+                user.Email, EmailConfirmationTemplate.Subject,
+                EmailConfirmationTemplate.Create(user.Name, confirmLink!),
+                HttpContext.RequestAborted);
             TempData["SuccessMessage"] = "Aktivasyon bağlantısı e-posta adresinize tekrar gönderildi. Lütfen gelen kutunuzu kontrol ediniz.";
         }
         catch (Exception ex)
@@ -394,14 +412,17 @@ public class AccountController : BaseController
         if (user != null)
         {
             user.PasswordResetToken = Guid.NewGuid().ToString("N");
-            user.PasswordResetTokenExpiresAt = DateTime.UtcNow.AddMinutes(15);
+            user.PasswordResetTokenExpiresAt = DateTime.UtcNow.AddMinutes(_tokenSettings.PasswordResetMinutes);
             await _context.SaveChangesAsync();
 
             var resetLink = Url.Action("ResetPassword", "Account", new { token = user.PasswordResetToken }, Request.Scheme);
 
             try
             {
-                await _emailService.SendPasswordResetEmailAsync(user.Email, user.Name, resetLink!);
+                await _emailService.SendAsync(
+                    user.Email, PasswordResetTemplate.Subject,
+                    PasswordResetTemplate.Create(user.Name, resetLink!, _tokenSettings.PasswordResetMinutes),
+                    HttpContext.RequestAborted);
             }
             catch (Exception ex)
             {
@@ -426,7 +447,7 @@ public class AccountController : BaseController
 
         if (user == null || (user.PasswordResetTokenExpiresAt.HasValue && user.PasswordResetTokenExpiresAt.Value < DateTime.UtcNow))
         {
-            TempData["ErrorMessage"] = "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş (bağlantılar 15 dakika geçerlidir). Lütfen yeniden şifre sıfırlama talebinde bulununuz.";
+            TempData["ErrorMessage"] = "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeniden şifre sıfırlama talebinde bulununuz.";
             return RedirectToAction(nameof(ForgotPassword));
         }
 
